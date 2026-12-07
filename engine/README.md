@@ -41,6 +41,7 @@ python produce.py --storyboard examples/smoke_test.json --name smoke-test --qual
 python produce.py --name my-ep --preview 0,120,600          # render stills only, to check framing quickly
 python produce.py --name my-ep --from render --quality high # re-render after editing storyboard/style
 python produce.py --name my-ep --voice elevenlabs           # premium voice (see below)
+python produce.py --name my-ep --voiceover export.m4a       # the exact app voice, used untouched (see "Exact voice")
 python -m pipeline.script_writer "topic" > storyboard.json  # write the storyboard only, to edit by hand
 ```
 
@@ -85,12 +86,43 @@ Voice, alignment, music, mix and QC together add about 30 s per episode.
 
 On a machine with a GPU, Chromium uses real WebGL and renders much faster. Pass `--workers` to match your cores.
 
+## Exact voice
+
+The reference narrator is a stock AI voice. Speaker identification rules out Kokoro (best 0.39) and all 21
+ElevenLabs default voices (best 0.19), so Kokoro is only a stand-in with matched pitch and pace. QC flags it as a
+different voice. To use the identical voice:
+
+1. Find it. Generate the audition paragraph in [`voice/AUDITION.md`](voice/AUDITION.md) with each candidate voice
+   in its app, then run `python -m pipeline.voice_match --candidates auditions/`. A score of 0.65 or more is flagged
+   MATCH, the same voice scores 0.75–0.95, and other voices score below 0.45.
+2. Use it. Every project writes `narration.txt`. Paste it into the app's text-to-speech with that voice, export it,
+   then run `python produce.py --name <name> --voiceover export.m4a`.
+
+**What import does to the audio**
+
+- No pitch shift, EQ or compression. Only one static gain to −14 LUFS and a peak limiter.
+- `--voiceover-isolate` strips music from an export that has it (Demucs).
+- `--voiceover-gaps house` re-cuts only the pauses between sentences to the reference's 0.43 s / 0.62 s pattern.
+
+**Tested** with simulated app exports (AAC, random pauses, one with a music bed). Results:
+
+- 49/49 script words matched.
+- Word-onset error 12 ms mean and 20 ms p90, under one frame.
+- Held-out audio of the reference narrator scored 0.88 / 0.93 / 0.96 for 8 / 16 / 30 s.
+
+The voice-match profile is built once from the reference and kept in `models/` (gitignored):
+
+```
+python -m pipeline.voice_match --reference ref.mp4 --save-profile
+```
+
 ## Credentials and integrations
 
 | Need | How |
 |---|---|
 | Claude API (script writer) | `ant auth login` (browser sign-in), or `ANTHROPIC_API_KEY`. Not needed with `--storyboard` |
 | ElevenLabs (optional voice) | `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` for a voice you own or license. The code is written against the public `/v1/text-to-speech/{voice_id}/with-timestamps` API but is **untested here**, because no key was available. Try it first with `python -m pipeline.tts --selftest elevenlabs` |
+| Voice matching (optional) | `pip install -r requirements-voice.txt` (SpeechBrain ECAPA-TDNN, Demucs; local, no key) |
 | Everything else | Local and free: Kokoro (Apache-2.0), faster-whisper (MIT), three.js (MIT), Outfit font (OFL) and the procedural music and SFX |
 
 ## Changing the style
@@ -104,3 +136,5 @@ On a machine with a GPU, Chromium uses real WebGL and renders much faster. Pass 
 - The characters are rigid-limb rigs with loop animations. There is no lip sync (the reference has none either) and no free-form motion capture.
 - The script writer can only stage scenes from the existing vocabulary: 18 sets, 50 props and 48 actions. Unusual topics get approximated.
 - QC scores are automated similarity proxies. Watch the video too.
+- TikTok and CapCut built-in voices have no public API, so they cannot be synthesised from here. Use them by
+  exporting the narration from the app (`--voiceover`).

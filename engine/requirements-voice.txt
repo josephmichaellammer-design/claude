@@ -1,0 +1,5 @@
+# Voice identification (pipeline/voice_match.py) and --voiceover-isolate. Versions tested in this repo.
+torch==2.15.0
+torchaudio==2.11.1
+speechbrain==1.1.2
+demucs==4.1.0

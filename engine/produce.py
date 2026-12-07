@@ -6,6 +6,11 @@
   python produce.py --name my-episode --from render          # re-run from a stage
   python produce.py --name my-episode --preview 0,90,300     # stills only, for a quick look
 
+Exact app voice (TikTok / CapCut built-in voices have no API):
+  python produce.py --topic "..." --until direct              # writes projects/<name>/narration.txt
+  # paste narration.txt into the app's text-to-speech, export the audio, then:
+  python produce.py --name <name> --voiceover export.m4a      # voice used untouched, everything synced to it
+
 Stages (each writes into projects/<name>/ and is skipped if its output exists, unless --from is earlier):
   storyboard -> direct -> voice -> align -> timeline -> music -> render -> mix -> qc
 """
@@ -33,6 +38,15 @@ def slugify(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")[:48] or "episode"
 
 
+def write_narration(directed: dict, path: Path):
+    """The exact narration to paste into an app's text-to-speech (TikTok / CapCut / ElevenLabs web)."""
+    from pipeline.tts import build_sentences
+    sents = build_sentences(directed["shots"])
+    full = " ".join(s.text for s in sents)
+    path.write_text(f"{full}\n\n# --- one sentence per line (for apps with a per-clip character limit) ---\n"
+                    + "\n".join(s.text for s in sents) + "\n")
+
+
 def log(msg: str):
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
@@ -45,6 +59,11 @@ def main():
     ap.add_argument("--name", help="project folder name (default: from topic/title)")
     ap.add_argument("--quality", default="standard", choices=["draft", "standard", "high"])
     ap.add_argument("--voice", choices=["kokoro", "elevenlabs"], help="TTS provider (default from style.json)")
+    ap.add_argument("--voiceover", help="use this exported narration (audio or video file) instead of TTS")
+    ap.add_argument("--voiceover-isolate", action="store_true", help="strip music from the voiceover with Demucs first")
+    ap.add_argument("--voiceover-gaps", choices=["keep", "house"], default="keep",
+                    help="keep the app's pauses, or re-cut sentence gaps to the reference pattern (speech untouched)")
+    ap.add_argument("--voiceover-force", action="store_true", help="accept a voiceover that doesn't match the script well")
     ap.add_argument("--workers", type=int, help="parallel render processes (default: min(4, cpus))")
     ap.add_argument("--from", dest="from_stage", choices=STAGES, help="force re-run from this stage onwards")
     ap.add_argument("--until", choices=STAGES, help="stop after this stage")
@@ -63,6 +82,10 @@ def main():
     if a.storyboard and force_from > 0 and Path(a.storyboard).resolve() != (P / "storyboard.json").resolve():
         shutil.copy(a.storyboard, P / "storyboard.json")
         force_from = min(force_from, 1)
+    if a.voiceover:
+        if not Path(a.voiceover).exists():
+            ap.error(f"voiceover file not found: {a.voiceover}")
+        force_from = min(force_from, STAGES.index("voice"))
 
     def todo(stage: str) -> bool:
         i = STAGES.index(stage)
@@ -95,11 +118,29 @@ def main():
         write_json(P / "directed.json", directed)
         log(f"directed {len(directed['shots'])} shots, cast: {', '.join(directed['cast'])}")
     directed = read_json(P / "directed.json")
+    if not (P / "narration.txt").exists() or todo("direct"):
+        write_narration(directed, P / "narration.txt")
     # 3 voice -------------------------------------------------------------------------------
     if todo("voice"):
-        from pipeline.tts import render_voice
-        render_voice(directed["shots"], P, provider=a.voice, log=log)
+        if a.voiceover:
+            from pipeline.voiceover import import_voiceover
+            import_voiceover(a.voiceover, directed["shots"], P, isolate=a.voiceover_isolate, gaps=a.voiceover_gaps,
+                             force=a.voiceover_force, log=log)
+        else:
+            from pipeline.tts import render_voice
+            render_voice(directed["shots"], P, provider=a.voice, log=log)
     vmeta = read_json(P / "voice.json")
+    if a.voiceover or vmeta.get("provider") == "import":
+        from pipeline.voice_match import identity, PROFILE
+        try:
+            idn = identity(P / "voice.wav")
+        except Exception as e:  # speechbrain not installed etc.
+            idn, PROFILE = None, f"{PROFILE} (voice-match unavailable: {e})"
+        if idn:
+            verdict = "SAME VOICE" if idn["match"] else "DIFFERENT VOICE - check the voice you picked in the app"
+            log(f"voice identity vs reference: {idn['similarity']} (same-voice range {idn['same_voice_p10']}-{idn['same_voice_baseline']}): {verdict}")
+        else:
+            log(f"voice identity not checked: no reference profile at {PROFILE}")
     # 4 align -------------------------------------------------------------------------------
     if todo("align"):
         from pipeline.align import align

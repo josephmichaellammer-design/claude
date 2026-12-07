@@ -144,6 +144,7 @@ The supporting cast is in `config/characters.json`. The script writer reuses the
 | Gaps | 0.43 s between sentences (0.28–0.72), longer before reveals | 0.43 s by default, 0.62 s for reveals, 0.06 s for run-ons. Commas give 0.18 s |
 | Processing | — | High-pass at 75 Hz, −2 dB at 280 Hz, +2.5 dB at 3.6 kHz, +1.5 dB high shelf, 2.5:1 compression |
 | Premium option | — | ElevenLabs `/with-timestamps` with a voice you own or license: stability 0.40, similarity 0.75, style 0.40, speaker boost, speed 1.08 [E]. Written but untested here, because no key was available |
+| Identity [M] | Stock AI voice. ECAPA-TDNN self-similarity 0.81 median (p10 0.75) | Kokoro stand-in scores 0.27–0.39, a **different voice**. The identical voice comes from importing the app's export (`--voiceover`), used untouched and checked by QC (MATCH at 0.65 or more). See `voice/AUDITION.md` |
 
 ## 9. Music, SFX and mix
 

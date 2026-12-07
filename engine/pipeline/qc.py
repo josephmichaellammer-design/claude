@@ -159,6 +159,19 @@ def evaluate(project: Path, final_name: str = "final.mp4") -> dict:
     }
 
     cats = {k: round(100 * float(np.mean([v[2] for v in d.values()])), 1) for k, d in M.items()}
+    # speaker identity: is it the same voice, not just similar pitch and pace? (ECAPA-TDNN, needs the stored profile)
+    idn = None
+    try:
+        from .voice_match import identity
+        idn = identity(project / "voice.wav")
+    except Exception:
+        idn = None
+    if idn:
+        lo, hi = 0.25, idn["same_voice_p10"]
+        id_score = max(0.0, min(1.0, (idn["similarity"] - lo) / (hi - lo)))
+        M["voice"]["speaker identity (ECAPA cosine)"] = (idn["similarity"], f"same voice >= {idn['same_voice_p10']}", id_score)
+        # identity is half the voice category: matching prosody with the wrong voice must not score high
+        cats["voice"] = round(50 * id_score + 0.5 * cats["voice"], 1)
     weights = {"visual": 0.2, "animation": 0.15, "character": 0.1, "voice": 0.15, "pacing": 0.15, "editing": 0.1, "audio_sync": 0.15}
     cats["overall"] = round(sum(cats[k] * w for k, w in weights.items()), 1)
     out = {"scores": cats, "metrics": {k: {m: {"measured": v[0], "reference": v[1], "score": round(100 * v[2], 1)} for m, v in d.items()} for k, d in M.items()},
