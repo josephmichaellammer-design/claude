@@ -1,0 +1,12 @@
+# heavy / generated
+engine/models/
+engine/renderer/node_modules/
+engine/projects/*/
+!engine/projects/.gitkeep
+__pycache__/
+*.pyc
+.venv/
+.env
+*.mp4
+*.wav
+!engine/assets/**/*.wav
