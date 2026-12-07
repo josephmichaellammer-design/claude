@@ -1,11 +1,12 @@
 """Voiceover: narration sentences -> one processed voice track plus exact sentence timings.
 
 Providers
-  kokoro      local, free, Apache-2.0 (default). Style blend am_eric 60% + am_fenrir 40%, rate auto-calibrated to
+  kokoro      local, free, Apache-2.0 (offline stand-in, a different voice). Style blend am_eric 60% + am_fenrir 40%, rate auto-calibrated to
               the reference articulation rate (207 wpm), then a +3 semitone formant-preserving lift with Rubber Band.
-  elevenlabs  premium, needs ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID (a voice you own or are licensed to use).
-              Uses /with-timestamps so word timings come back with the audio. Written to the public API docs but not
-              exercised in this repo's tests (no key was available) - run `python -m pipeline.tts --selftest elevenlabs`.
+  elevenlabs  the reference series' voice: ElevenLabs "Adam" (pNInz6obpgDQGcFmaJgB), whole script in one request,
+              then sped up x1.4 WITH pitch change (CapCut speed, "Change audio pitch" on) - see style.json voice.post.
+              Needs an ElevenLabs API key (ELEVENLABS_API_KEY, or a network secret for api.elevenlabs.io).
+              Word timings come from /with-timestamps character alignment (whisper as fallback).
 
 Sentences are synthesised one at a time and joined with the measured gap pattern of the reference
 (0.43 s between sentences, 0.62 s before reveals, ~0.05 s when sentences run together).
@@ -193,27 +194,36 @@ class KokoroTTS:
 
 
 class ElevenLabsTTS:
+    """ElevenLabs voice (default: Adam, the reference series' voice). The key comes from ELEVENLABS_API_KEY, or is
+    injected by the network proxy when it was saved as a network secret for api.elevenlabs.io."""
     URL = "https://api.elevenlabs.io/v1/text-to-speech/{voice}/with-timestamps"
 
     def __init__(self):
         cfg = style()["voice"]["elevenlabs"]
-        self.key = os.environ.get("ELEVENLABS_API_KEY")
-        self.voice_id = os.environ.get(cfg.get("voice_id_env", "ELEVENLABS_VOICE_ID"))
-        if not self.key or not self.voice_id:
-            raise RuntimeError("ElevenLabs needs ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in the environment")
+        self.key = os.environ.get("ELEVENLABS_API_KEY") or "proxy-injected"
+        self.voice_id = os.environ.get(cfg.get("voice_id_env", "ELEVENLABS_VOICE_ID")) or cfg["voice_id"]
         self.cfg = cfg
 
-    def _call(self, text: str, prev: str, nxt: str) -> tuple[np.ndarray, int, dict]:
+    def _call(self, text: str, prev: str = "", nxt: str = "") -> tuple[np.ndarray, int, dict]:
+        import urllib.error
         import urllib.request
-        body = {"text": text, "model_id": self.cfg["model_id"], "previous_text": prev, "next_text": nxt,
+        body = {"text": text, "model_id": self.cfg["model_id"],
                 "voice_settings": {"stability": self.cfg["stability"], "similarity_boost": self.cfg["similarity_boost"],
                                    "style": self.cfg["style"], "use_speaker_boost": self.cfg["use_speaker_boost"],
                                    "speed": self.cfg["speed"]}}
-        req = urllib.request.Request(self.URL.format(voice=self.voice_id) + "?output_format=mp3_44100_128",
+        if prev:
+            body["previous_text"] = prev
+        if nxt:
+            body["next_text"] = nxt
+        req = urllib.request.Request(self.URL.format(voice=self.voice_id) + "?output_format=" + self.cfg.get("output_format", "mp3_44100_128"),
                                      data=json.dumps(body).encode(), method="POST",
                                      headers={"xi-api-key": self.key, "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=120) as r:
-            res = json.loads(r.read())
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                res = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode(errors="replace")[:400]
+            raise RuntimeError(f"ElevenLabs HTTP {e.code}: {detail}") from None
         with tempfile.TemporaryDirectory() as d:
             Path(f"{d}/a.mp3").write_bytes(base64.b64decode(res["audio_base64"]))
             _ffmpeg(["-i", f"{d}/a.mp3", "-ar", str(SR), "-ac", "1", f"{d}/a.wav"])
@@ -235,13 +245,23 @@ class ElevenLabsTTS:
             out.append((cur[0] + offset, cur[1] + offset))
         return out if len(out) == n_words else None
 
+    def render_full(self, sentences: list[Sentence], log=print) -> tuple[np.ndarray, list[tuple[float, float]] | None]:
+        """The whole narration in one request, the way the web app is used: natural pauses and flow."""
+        text = " ".join(tts_text(s.text) for s in sentences)
+        if len(text) > 9500:
+            raise RuntimeError(f"narration is {len(text)} characters; one request takes up to ~10k")
+        a, sr, al = self._call(text)
+        n = sum(len(s.words) for s in sentences)
+        log(f"  elevenlabs: {len(text)} characters -> {len(a) / sr:.1f} s (voice {self.voice_id}, {self.cfg['model_id']})")
+        return a, self._word_times(al, n, 0.0)
+
     def render(self, sentences: list[Sentence], log=print) -> np.ndarray:
+        """Sentence-by-sentence mode (style voice.elevenlabs.whole_script = false): house gaps, per-sentence timing."""
         track, t = [], 0.0
         for i, s in enumerate(sentences):
             prev = " ".join(x.text for x in sentences[max(0, i - 2):i])
             nxt = " ".join(x.text for x in sentences[i + 1:i + 2])
             a, sr, al = self._call(s.text, prev, nxt)
-            # trim leading/trailing silence, then shift the character timings accordingly
             import librosa
             _, (b, e) = librosa.effects.trim(a, top_db=40, frame_length=512, hop_length=128)
             b = max(0, b - int(0.02 * sr))
@@ -255,16 +275,49 @@ class ElevenLabsTTS:
 
 
 def render_voice(shots: list[dict], out_dir: Path, provider: str | None = None, log=print) -> dict:
-    """Synthesise the narration for directed shots. Writes voice.wav and returns sentence metadata."""
-    provider = provider or style()["voice"].get("provider", "kokoro")
+    """Synthesise the narration for directed shots. Writes voice.wav and voice.json (sentence + word timings)."""
+    vs = style()["voice"]
+    provider = provider or vs.get("provider", "kokoro")
     sentences = build_sentences(shots)
-    eng = ElevenLabsTTS() if provider == "elevenlabs" else KokoroTTS()
     log(f"voice: {provider}, {len(sentences)} sentences, {sum(len(s.words) for s in sentences)} words")
+    post = vs.get("post", {}).get(provider, {})
+    speed = float(post.get("speed", 1.0))
+    if provider == "elevenlabs" and vs["elevenlabs"].get("whole_script", True):
+        from .voiceover import finish, varispeed, _speech_edges
+        from .align import transcribe_words, _fit_sentence
+        raw, times = ElevenLabsTTS().render_full(sentences, log=log)
+        a = varispeed(raw, speed)  # CapCut speed with "Change audio pitch" on
+        on, off = _speech_edges(a, 0, len(a) / SR)
+        lead = max(0.0, on - 0.03)
+        a = a[int(lead * SR): int((off + 0.05) * SR)]
+        if times:
+            times = [(x / speed - lead, y / speed - lead) for x, y in times]
+            src = "elevenlabs character alignment"
+        else:  # tokenisation mismatch: fall back to ASR over the processed track
+            with tempfile.TemporaryDirectory() as d:
+                sf.write(f"{d}/v.wav", a, SR)
+                asr = transcribe_words(f"{d}/v.wav", " ".join(s.text for s in sentences))
+            times = _fit_sentence([w for s in sentences for w in s.words], asr, 0.0, len(a) / SR)
+            src = "whisper"
+        if post.get("chain"):
+            a = voice_chain(a, SR)
+        log(f"  post: speed x{speed} with pitch change -> {len(a) / SR:.1f} s; word timings from {src}")
+        meta = {"provider": provider, "voice_id": ElevenLabsTTS().voice_id, "model_id": vs["elevenlabs"]["model_id"],
+                "post_speed": speed, "pitch_follows_speed": True, "timing_source": src}
+        return finish(a, sentences, times, out_dir, vs["elevenlabs"].get("gaps", "keep"), meta, log)
+    eng = ElevenLabsTTS() if provider == "elevenlabs" else KokoroTTS()
     voice = eng.render(sentences, log=log)
-    voice = voice_chain(voice, SR)
+    if speed != 1.0:
+        from .voiceover import varispeed
+        voice = varispeed(voice, speed)
+        for s in sentences:
+            s.start, s.end, s.gap_after = s.start / speed, s.end / speed, s.gap_after / speed
+            s.word_times = [(x / speed, y / speed) for x, y in s.word_times] if s.word_times else None
+    if post.get("chain", provider == "kokoro"):
+        voice = voice_chain(voice, SR)
     out_dir.mkdir(parents=True, exist_ok=True)
     sf.write(out_dir / "voice.wav", voice, SR, subtype="PCM_24")
-    meta = {"provider": provider, "sr": SR, "duration": len(voice) / SR,
+    meta = {"provider": provider, "sr": SR, "duration": len(voice) / SR, "post_speed": speed,
             "sentences": [{"text": s.text, "words": s.words, "shot_of_word": s.shot_of_word, "start": round(s.start, 4),
                            "end": round(s.end, 4), "gap_after": s.gap_after, "word_times": s.word_times} for s in sentences]}
     (out_dir / "voice.json").write_text(json.dumps(meta, indent=1))

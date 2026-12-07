@@ -85,10 +85,23 @@ def _speech_edges(a: np.ndarray, t0: float, t1: float, floor_db: float = -45) ->
     return (i0 // hop + on[0]) * hop / SR, (i0 // hop + on[-1] + 1) * hop / SR
 
 
+def varispeed(a: np.ndarray, factor: float, sr: int = SR) -> np.ndarray:
+    """Speed change WITH pitch change (CapCut speed + "Change audio pitch" on, i.e. tape speed):
+    tempo, pitch and formants all scale by `factor`. 1.4 -> 1/1.4 the duration, +5.8 semitones."""
+    if abs(factor - 1.0) < 1e-6:
+        return a
+    from math import gcd
+    from scipy.signal import resample_poly
+    src = int(round(sr * factor))
+    g = gcd(src, sr)
+    return resample_poly(a, sr // g, src // g).astype(np.float32)
+
+
 def import_voiceover(path, shots: list[dict], out_dir: Path, isolate: bool = False, gaps: str = "keep",
-                     force: bool = False, log=print) -> dict:
+                     force: bool = False, speed: float = 1.0, log=print) -> dict:
+    """Use an exported narration. speed > 1 applies the pitch-changing speed-up (for a raw, unsped export)."""
     sents = build_sentences(shots)
-    a = decode(Path(path), isolate, out_dir / "voiceover_work")
+    a = varispeed(decode(Path(path), isolate, out_dir / "voiceover_work"), speed)
     lead = _speech_edges(a, 0, len(a) / SR)
     a = a[max(0, int((lead[0] - 0.03) * SR)): int((lead[1] + 0.05) * SR)]
     dur = len(a) / SR
@@ -105,7 +118,14 @@ def import_voiceover(path, shots: list[dict], out_dir: Path, isolate: bool = Fal
         raise SystemExit(f"The voiceover does not read the script ({share:.0%} of words found, need {MIN_MATCH:.0%}).\n"
                          f"Heard: {heard}\nRe-export it from narration.txt, or pass --voiceover-force.")
     times = _fit_sentence(script, asr, 0.0, dur)
-    # sentence windows: word timings give the order, the actual silences give the edges
+    meta = {"provider": "import", "source": Path(path).name, "isolated": isolate, "speed": speed, "script_match": round(share, 3)}
+    return finish(a, sents, times, out_dir, gaps, meta, log)
+
+
+def finish(a: np.ndarray, sents, times: list[tuple[float, float]], out_dir: Path, gaps: str, meta: dict, log=print) -> dict:
+    """Given one continuous narration track and a time for every script word: find each sentence's edges in the
+    real silences, optionally re-cut the pauses, and write voice.wav + voice.json (word_times included)."""
+    dur = len(a) / SR
     k = 0
     for s in sents:
         s.word_times = [(float(x), float(y)) for x, y in times[k:k + len(s.words)]]
@@ -125,14 +145,14 @@ def import_voiceover(path, shots: list[dict], out_dir: Path, isolate: bool = Fal
         s.word_times = [(min(max(x, s.start), s.end), min(max(y, s.start), s.end)) for x, y in s.word_times]
     if gaps == "house":
         a = _repace(a, sents)
-        log("voiceover: sentence gaps re-cut to the house pattern (speech untouched)")
+        log("voice: sentence gaps re-cut to the house pattern (speech untouched)")
     else:
         for i, s in enumerate(sents[:-1]):
             s.gap_after = round(float(max(0.0, sents[i + 1].start - s.end)), 3)
+        sents[-1].gap_after = 0.0
     out_dir.mkdir(parents=True, exist_ok=True)
     sf.write(out_dir / "voice.wav", a, SR, subtype="PCM_24")
-    meta = {"provider": "import", "source": Path(path).name, "isolated": isolate, "gaps": gaps, "sr": SR,
-            "duration": len(a) / SR, "script_match": round(share, 3),
+    meta = {**meta, "gaps": gaps, "sr": SR, "duration": len(a) / SR,
             "sentences": [{"text": s.text, "words": s.words, "shot_of_word": s.shot_of_word, "start": round(s.start, 4),
                            "end": round(s.end, 4), "gap_after": s.gap_after,
                            "word_times": [(round(x, 4), round(y, 4)) for x, y in s.word_times]} for s in sents]}

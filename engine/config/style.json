@@ -152,7 +152,7 @@
   "strip_punctuation": true
  },
  "voice": {
-  "provider": "kokoro",
+  "provider": "elevenlabs",
   "target_articulation_wpm_measured": 207,
   "target_overall_wpm_measured": 180,
   "sentence_gap_s_measured": 0.43,
@@ -171,16 +171,34 @@
    "lang": "en-us"
   },
   "elevenlabs": {
-   "model_id": "eleven_multilingual_v2",
+   "voice_name": "Adam",
+   "voice_id": "pNInz6obpgDQGcFmaJgB",
    "voice_id_env": "ELEVENLABS_VOICE_ID",
-   "stability": 0.4,
+   "model_id": "eleven_multilingual_v2",
+   "stability": 0.5,
    "similarity_boost": 0.75,
-   "style": 0.4,
+   "style": 0.0,
    "use_speaker_boost": true,
-   "speed": 1.08
+   "speed": 1.0,
+   "output_format": "mp3_44100_128",
+   "whole_script": true,
+   "gaps": "keep",
+   "_note": "ElevenLabs web defaults; the series speeds the result up afterwards (voice.post)"
   },
   "reference_f0_median_hz_measured": 213,
-  "reference_f0_semitone_std_measured": 4.9
+  "reference_f0_semitone_std_measured": 4.9,
+  "post": {
+   "elevenlabs": {
+    "speed": 1.4,
+    "pitch_follows_speed": true,
+    "chain": false,
+    "_note": "CapCut speed 1.4x with 'Change audio pitch' ON: tape-style, pitch +5.8 semitones, no EQ"
+   },
+   "kokoro": {
+    "speed": 1.0,
+    "chain": true
+   }
+  }
  },
  "audio": {
   "voice_lufs": -14.0,

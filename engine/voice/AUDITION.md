@@ -1,8 +1,8 @@
-# Finding the exact stock voice
+# Checking a voice against the reference
 
-The reference narrator is not one of Kokoro's voices or any of the 21 ElevenLabs default voices. Speaker-ID scores
-against the reference were 0.39 or lower, and the same voice scores 0.75 or higher. It needs to be auditioned in the
-app it came from: TikTok or CapCut text-to-speech, or the ElevenLabs Voice Library.
+The series voice is ElevenLabs Adam at 1.4× speed with pitch change, and it is the pipeline default
+(see README, "Exact voice"). Use this page to check any voice against the reference by speaker identity, for
+example a new series voice or an export from another app.
 
 ## 1. Generate auditions
 

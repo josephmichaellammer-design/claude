@@ -58,12 +58,15 @@ def main():
     ap.add_argument("--storyboard", help="use an existing storyboard JSON instead of calling the API")
     ap.add_argument("--name", help="project folder name (default: from topic/title)")
     ap.add_argument("--quality", default="standard", choices=["draft", "standard", "high"])
-    ap.add_argument("--voice", choices=["kokoro", "elevenlabs"], help="TTS provider (default from style.json)")
+    ap.add_argument("--voice", choices=["kokoro", "elevenlabs"],
+                    help="TTS provider (default from style.json: elevenlabs = Adam x1.4 with pitch change; kokoro = free stand-in)")
     ap.add_argument("--voiceover", help="use this exported narration (audio or video file) instead of TTS")
     ap.add_argument("--voiceover-isolate", action="store_true", help="strip music from the voiceover with Demucs first")
     ap.add_argument("--voiceover-gaps", choices=["keep", "house"], default="keep",
                     help="keep the app's pauses, or re-cut sentence gaps to the reference pattern (speech untouched)")
     ap.add_argument("--voiceover-force", action="store_true", help="accept a voiceover that doesn't match the script well")
+    ap.add_argument("--voiceover-speed", type=float, default=1.0,
+                    help="speed-up WITH pitch change for a raw export (1.4 for a plain ElevenLabs Adam download)")
     ap.add_argument("--workers", type=int, help="parallel render processes (default: min(4, cpus))")
     ap.add_argument("--from", dest="from_stage", choices=STAGES, help="force re-run from this stage onwards")
     ap.add_argument("--until", choices=STAGES, help="stop after this stage")
@@ -125,7 +128,7 @@ def main():
         if a.voiceover:
             from pipeline.voiceover import import_voiceover
             import_voiceover(a.voiceover, directed["shots"], P, isolate=a.voiceover_isolate, gaps=a.voiceover_gaps,
-                             force=a.voiceover_force, log=log)
+                             force=a.voiceover_force, speed=a.voiceover_speed, log=log)
         else:
             from pipeline.tts import render_voice
             render_voice(directed["shots"], P, provider=a.voice, log=log)
