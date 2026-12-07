@@ -1,0 +1,57 @@
+{
+ "_doc": "Objective metrics of the reference video (numbers only, no media). Picture stats from pipeline/videostats.py on the first 128.9 s (before the platform outro); audio and pacing from the Phase 1 analysis.",
+ "picture": {
+  "duration": 128.9,
+  "shots": 57,
+  "shot_mean": 2.261,
+  "shot_median": 2.133,
+  "shot_min": 0.867,
+  "shot_max": 5.267,
+  "motion_median": 1.457,
+  "motion_p90": 4.172,
+  "saturation_mean": 0.4538,
+  "value_mean": 0.6499,
+  "colorfulness_mean": 77.66,
+  "value_p5": 0.342,
+  "value_p95": 0.845
+ },
+ "shot_size_share": {
+  "ews": 0.1,
+  "wide": 0.3,
+  "medium": 0.28,
+  "close": 0.19,
+  "insert": 0.12
+ },
+ "camera_move_share": {
+  "push": 0.7543859649122807,
+  "pull": 0.15789473684210525,
+  "static": 0.08771929824561403
+ },
+ "push_rate_median_per_s": 0.027,
+ "voice": {
+  "f0_median_hz": 213,
+  "f0_semitone_std": 4.9,
+  "articulation_wpm": 207,
+  "overall_wpm": 180,
+  "sentence_gap_mean_s": 0.43,
+  "sentence_words_mean": 9.9
+ },
+ "audio": {
+  "music_below_voice_db": 10.0,
+  "sfx_count": 0,
+  "ducking": false
+ },
+ "captions": {
+  "mode": "single_word",
+  "lead_frames": 1,
+  "word_interval_s": 0.33
+ },
+ "pacing": {
+  "duration_s": 128.9,
+  "shots": 57,
+  "shot_mean_s": 2.26,
+  "shot_median_s": 2.13,
+  "min_s": 0.87,
+  "max_s": 5.27
+ }
+}

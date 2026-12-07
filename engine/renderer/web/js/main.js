@@ -39,6 +39,7 @@ bloom.enabled = Q.bloom;
 const out = document.createElement('canvas'); out.width = W; out.height = H; document.body.appendChild(out);
 const octx = out.getContext('2d'); octx.imageSmoothingQuality = 'high';
 const captions = new Captions(STYLE.captions, FPS, W, H, TL.captions);
+const G0 = STYLE.grade || {}; const GRADE = `saturate(${G0.saturate ?? 1}) contrast(${G0.contrast ?? 1}) brightness(${G0.brightness ?? 1})`;
 
 const stage = new THREE.Group(); scene.add(stage);
 const avatarCache = new Map(), propCache = new Map();
@@ -182,7 +183,7 @@ window.renderFrame = (i) => {
   if (!cur || cur.shot !== shot) setupShot(shot);
   updateShot(t);
   composer.render();
-  octx.drawImage(renderer.domElement, 0, 0, W, H);
+  octx.filter = GRADE; octx.drawImage(renderer.domElement, 0, 0, W, H); octx.filter = 'none';
   captions.draw(octx, t);
   return out.toDataURL('image/jpeg', TL.jpeg_quality || 0.94);
 };

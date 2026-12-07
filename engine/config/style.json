@@ -1,213 +1,231 @@
 {
-  "_doc": "Single source of truth for the series style. Values marked _measured come from the reference analysis; _est are estimates. Python and the renderer both read this file.",
-  "video": {
-    "width": 1080,
-    "height": 1920,
-    "fps": 30,
-    "codec": "libx264",
-    "crf": 18,
-    "preset": "medium",
-    "pix_fmt": "yuv420p",
-    "audio_bitrate": "192k",
-    "audio_rate": 44100
+ "_doc": "Single source of truth for the series style. Values marked _measured come from the reference analysis; _est are estimates. Python and the renderer both read this file.",
+ "video": {
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "codec": "libx264",
+  "crf": 18,
+  "preset": "medium",
+  "pix_fmt": "yuv420p",
+  "audio_bitrate": "192k",
+  "audio_rate": 48000
+ },
+ "render_quality": {
+  "draft": {
+   "scale": 0.5,
+   "shadow_map": 1024,
+   "bloom": false,
+   "dof": false,
+   "msaa": false
   },
-  "render_quality": {
-    "draft": {
-      "scale": 0.5,
-      "shadow_map": 1024,
-      "bloom": false,
-      "dof": false,
-      "msaa": false
-    },
-    "standard": {
-      "scale": 0.75,
-      "shadow_map": 2048,
-      "bloom": true,
-      "dof": true,
-      "msaa": true
-    },
-    "high": {
-      "scale": 1.0,
-      "shadow_map": 4096,
-      "bloom": true,
-      "dof": true,
-      "msaa": true
-    }
+  "standard": {
+   "scale": 0.75,
+   "shadow_map": 2048,
+   "bloom": true,
+   "dof": true,
+   "msaa": true
   },
-  "pacing": {
-    "mean_shot_s_measured": 2.26,
-    "median_shot_s_measured": 2.13,
-    "min_shot_s": 0.85,
-    "max_shot_s": 5.3,
-    "shots_per_sentence_measured": 1.5,
-    "tail_after_last_word_s": 0.45,
-    "cut_lead_frames": 1
-  },
-  "camera": {
-    "push_in_rate_per_s_measured": 0.027,
-    "push_in_rate_range": [
-      0.015,
-      0.065
-    ],
-    "punch_in_rate_per_s_measured": 0.12,
-    "pull_out_rate_per_s": 0.022,
-    "orbit_deg_per_s": 3.0,
-    "move_mix_measured": {
-      "push_in": 0.75,
-      "pull_out": 0.16,
-      "static": 0.09
-    },
-    "shot_size_mix_measured": {
-      "EWS": 0.1,
-      "WS": 0.3,
-      "MS": 0.28,
-      "CU": 0.19,
-      "INSERT": 0.12
-    },
-    "fov_deg": {
-      "ECU": 26,
-      "CU": 28,
-      "INSERT": 30,
-      "MCU": 32,
-      "MS": 36,
-      "FS": 42,
-      "WS": 46,
-      "EWS": 50
-    },
-    "frame_height_units": {
-      "ECU": 2.45,
-      "CU": 3.5,
-      "INSERT": 1.4,
-      "MCU": 4.7,
-      "MS": 6.6,
-      "FS": 8.8,
-      "WS": 15.0,
-      "EWS": 80.0
-    },
-    "subject_screen_y": 0.4,
-    "dof_sizes": [
-      "ECU",
-      "CU",
-      "INSERT",
-      "MCU"
-    ],
-    "head_screen_y": {
-      "ECU": 0.42,
-      "CU": 0.37,
-      "MCU": 0.33,
-      "MS": 0.29,
-      "FS": 0.22,
-      "WS": 0.3
-    },
-    "look_up_head_screen_y": 0.45
-  },
-  "captions": {
-    "mode": "single_word",
-    "font_family": "Outfit",
-    "font_weight": 800,
-    "font_px": 92,
-    "max_width_frac": 0.86,
-    "center_y_frac_measured": 0.744,
-    "fill_measured": "#E2FD08",
-    "stroke": "#000000",
-    "stroke_px": 7,
-    "shadow": {
-      "color": "rgba(0,0,0,0.55)",
-      "blur": 10,
-      "offset_x": 2,
-      "offset_y": 5
-    },
-    "pop_keyframes_measured": [
-      0.55,
-      1.38,
-      1.16,
-      0.86,
-      0.95,
-      1.05,
-      1.02,
-      0.99,
-      1.0
-    ],
-    "lead_frames": 1,
-    "lowercase": true,
-    "keep_case": [
-      "I",
-      "I'm",
-      "I'll",
-      "I'd",
-      "I've"
-    ],
-    "strip_punctuation": true
-  },
-  "voice": {
-    "provider": "kokoro",
-    "target_articulation_wpm_measured": 207,
-    "target_overall_wpm_measured": 180,
-    "sentence_gap_s_measured": 0.43,
-    "sentence_gap_range": [
-      0.28,
-      0.72
-    ],
-    "reveal_gap_s": 0.62,
-    "kokoro": {
-      "blend": {
-        "am_eric": 0.6,
-        "am_fenrir": 0.4
-      },
-      "base_speed": 1.0,
-      "pitch_semitones": 3.0,
-      "lang": "en-us"
-    },
-    "elevenlabs": {
-      "model_id": "eleven_multilingual_v2",
-      "voice_id_env": "ELEVENLABS_VOICE_ID",
-      "stability": 0.4,
-      "similarity_boost": 0.75,
-      "style": 0.4,
-      "use_speaker_boost": true,
-      "speed": 1.08
-    },
-    "reference_f0_median_hz_measured": 213,
-    "reference_f0_semitone_std_measured": 4.9
-  },
-  "audio": {
-    "voice_lufs": -14.0,
-    "music_below_voice_db_measured": 10.0,
-    "ducking": false,
-    "true_peak_db": -1.0,
-    "sfx_enabled": false,
-    "music": {
-      "bpm": 112,
-      "default_mood": "mysterious"
-    }
-  },
-  "palette": {
-    "sky_top": "#5C8FC4",
-    "sky_mid": "#8DB3DF",
-    "sky_horizon": "#C9D6EA",
-    "haze": "#B9B4C8",
-    "grass": "#4FA63A",
-    "grass_far": "#5E8F6A",
-    "asphalt": "#2E3646",
-    "sidewalk": "#C9CDD6",
-    "wood": "#9A5236",
-    "wood_dark": "#7A3F2A",
-    "building_accents": [
-      "#E26BA0",
-      "#2A70B3",
-      "#C9343A",
-      "#E8C94A",
-      "#3BB0A8",
-      "#8E6CC9",
-      "#F08A3C",
-      "#7BC4E8"
-    ],
-    "pool": "#0A86CC",
-    "skin_default": "#F1E7DD",
-    "hero_hoodie": "#1FA7C0",
-    "hero_accent": "#E8B92A",
-    "hero_denim": "#2F4F9A",
-    "hero_shoes": "#DA2629",
-    "hero_hair": "#8A4A26"
+  "high": {
+   "scale": 1.0,
+   "shadow_map": 4096,
+   "bloom": true,
+   "dof": true,
+   "msaa": true
   }
+ },
+ "pacing": {
+  "mean_shot_s_measured": 2.26,
+  "median_shot_s_measured": 2.13,
+  "min_shot_s": 0.85,
+  "max_shot_s": 5.3,
+  "shots_per_sentence_measured": 1.5,
+  "tail_after_last_word_s": 0.45,
+  "cut_lead_frames": 1,
+  "max_words_per_shot": 15,
+  "target_overall_wpm": 180,
+  "merge_shots_shorter_than": 0.6,
+  "target_duration_s": [
+   55,
+   95
+  ]
+ },
+ "camera": {
+  "push_in_rate_per_s_measured": 0.027,
+  "push_in_rate_range": [
+   0.015,
+   0.065
+  ],
+  "punch_in_rate_per_s_measured": 0.12,
+  "pull_out_rate_per_s": 0.022,
+  "orbit_deg_per_s": 3.0,
+  "move_mix_measured": {
+   "push_in": 0.75,
+   "pull_out": 0.16,
+   "static": 0.09
+  },
+  "shot_size_mix_measured": {
+   "EWS": 0.1,
+   "WS": 0.3,
+   "MS": 0.28,
+   "CU": 0.19,
+   "INSERT": 0.12
+  },
+  "fov_deg": {
+   "ECU": 26,
+   "CU": 28,
+   "INSERT": 30,
+   "MCU": 32,
+   "MS": 36,
+   "FS": 42,
+   "WS": 46,
+   "EWS": 50
+  },
+  "frame_height_units": {
+   "ECU": 2.45,
+   "CU": 3.5,
+   "INSERT": 1.4,
+   "MCU": 4.7,
+   "MS": 6.6,
+   "FS": 8.8,
+   "WS": 15.0,
+   "EWS": 80.0
+  },
+  "subject_screen_y": 0.4,
+  "dof_sizes": [
+   "ECU",
+   "CU",
+   "INSERT",
+   "MCU"
+  ],
+  "head_screen_y": {
+   "ECU": 0.42,
+   "CU": 0.37,
+   "MCU": 0.33,
+   "MS": 0.29,
+   "FS": 0.22,
+   "WS": 0.3
+  },
+  "look_up_head_screen_y": 0.45,
+  "move_mix": {
+   "_doc": "director defaults when a shot has no explicit move; measured reference: 75% push, 16% pull, 9% static",
+   "pull_every": 6,
+   "static_max_words": 2
+  }
+ },
+ "captions": {
+  "mode": "single_word",
+  "font_family": "Outfit",
+  "font_weight": 800,
+  "font_px": 92,
+  "max_width_frac": 0.86,
+  "center_y_frac_measured": 0.744,
+  "fill_measured": "#E2FD08",
+  "stroke": "#000000",
+  "stroke_px": 7,
+  "shadow": {
+   "color": "rgba(0,0,0,0.55)",
+   "blur": 10,
+   "offset_x": 2,
+   "offset_y": 5
+  },
+  "pop_keyframes_measured": [
+   0.55,
+   1.38,
+   1.16,
+   0.86,
+   0.95,
+   1.05,
+   1.02,
+   0.99,
+   1.0
+  ],
+  "lead_frames": 1,
+  "lowercase": true,
+  "keep_case": [
+   "I",
+   "I'm",
+   "I'll",
+   "I'd",
+   "I've"
+  ],
+  "strip_punctuation": true
+ },
+ "voice": {
+  "provider": "kokoro",
+  "target_articulation_wpm_measured": 207,
+  "target_overall_wpm_measured": 180,
+  "sentence_gap_s_measured": 0.43,
+  "sentence_gap_range": [
+   0.28,
+   0.72
+  ],
+  "reveal_gap_s": 0.62,
+  "kokoro": {
+   "blend": {
+    "am_eric": 0.6,
+    "am_fenrir": 0.4
+   },
+   "base_speed": 1.0,
+   "pitch_semitones": 3.0,
+   "lang": "en-us"
+  },
+  "elevenlabs": {
+   "model_id": "eleven_multilingual_v2",
+   "voice_id_env": "ELEVENLABS_VOICE_ID",
+   "stability": 0.4,
+   "similarity_boost": 0.75,
+   "style": 0.4,
+   "use_speaker_boost": true,
+   "speed": 1.08
+  },
+  "reference_f0_median_hz_measured": 213,
+  "reference_f0_semitone_std_measured": 4.9
+ },
+ "audio": {
+  "voice_lufs": -14.0,
+  "music_below_voice_db_measured": 10.0,
+  "ducking": false,
+  "true_peak_db": -1.0,
+  "sfx_enabled": false,
+  "music": {
+   "bpm": 112,
+   "default_mood": "mysterious"
+  }
+ },
+ "palette": {
+  "sky_top": "#5C8FC4",
+  "sky_mid": "#8DB3DF",
+  "sky_horizon": "#C9D6EA",
+  "haze": "#B9B4C8",
+  "grass": "#4FA63A",
+  "grass_far": "#5E8F6A",
+  "asphalt": "#2E3646",
+  "sidewalk": "#C9CDD6",
+  "wood": "#9A5236",
+  "wood_dark": "#7A3F2A",
+  "building_accents": [
+   "#E26BA0",
+   "#2A70B3",
+   "#C9343A",
+   "#E8C94A",
+   "#3BB0A8",
+   "#8E6CC9",
+   "#F08A3C",
+   "#7BC4E8"
+  ],
+  "pool": "#0A86CC",
+  "skin_default": "#F1E7DD",
+  "hero_hoodie": "#1FA7C0",
+  "hero_accent": "#E8B92A",
+  "hero_denim": "#2F4F9A",
+  "hero_shoes": "#DA2629",
+  "hero_hair": "#8A4A26"
+ },
+ "grade": {
+  "_doc": "final 2D colour grade applied to every frame before captions (CSS filter semantics). saturate tuned so mean HSV saturation matches the reference (0.45)",
+  "saturate": 1.2,
+  "contrast": 1.02,
+  "brightness": 1.0
+ }
 }

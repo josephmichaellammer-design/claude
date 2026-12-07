@@ -1,0 +1,17 @@
+{
+ "title": "Smoke test: the second sun",
+ "logline": "A town gets a second sun that only rises on Tuesdays.",
+ "world_sky_feature": "two_suns",
+ "music_mood": "mysterious",
+ "cast": [{"id": "hero", "preset": "hero"}, {"id": "rich_old_man", "preset": "rich_old_man"}],
+ "shots": [
+  {"say": "In my town, there are two suns.", "set": "town_aerial", "camera": {"size": "EWS", "view": "aerial"}},
+  {"say": "But the second one only rises on Tuesdays.", "set": "street", "actors": [{"id": "hero", "action": "look_up", "expression": "neutral"}], "camera": {"size": "MS", "subject": "hero", "angle": "low", "look_up": true}},
+  {"say": "So every Tuesday, I check my bank account.", "set": "bedroom", "actors": [{"id": "hero", "action": "sit_phone", "expression": "thinking", "on": "bed", "holding": "phone", "holding_screen": {"kind": "balance", "title": "Balance", "value": "$12.00"}}], "props": [{"name": "bed", "id": "bed"}], "camera": {"size": "MS", "subject": "hero"}},
+  {"say": "Twelve dollars.", "set": "studio", "props": [{"name": "big_screen", "id": "scr", "screen": {"kind": "balance", "title": "Balance", "value": "$12.00", "value_color": "#E2453A"}}], "camera": {"size": "INSERT", "subject": "scr", "move": "punch_in"}, "pause_after": "reveal"},
+  {"say": "Then a strange old man knocked on my door.", "set": "pool_deck", "actors": [{"id": "rich_old_man", "action": "talk", "expression": "happy"}], "camera": {"size": "CU", "subject": "rich_old_man"}},
+  {"say": "He said, kid, you're going to be rich.", "set": "pool_deck", "actors": [{"id": "rich_old_man", "action": "point", "expression": "smug"}], "camera": {"size": "MS", "subject": "rich_old_man"}},
+  {"say": "Wait.", "set": "rooftop", "actors": [{"id": "hero", "action": "idle", "expression": "shocked"}], "camera": {"size": "ECU", "subject": "hero", "move": "punch_in"}, "pause_after": "short"},
+  {"say": "Why is he holding a mop?", "set": "rooftop", "actors": [{"id": "hero", "action": "shrug", "expression": "confused"}], "camera": {"size": "MCU", "subject": "hero"}, "fx": ["question"]}
+ ]
+}

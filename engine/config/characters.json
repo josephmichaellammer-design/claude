@@ -1,0 +1,134 @@
+{
+ "_doc": "Series cast bible. 'hero' is the narrator/protagonist of every video and must never change look. Storyboards reference presets by id; the script writer may add one-off characters with an explicit look. Outfits are named overrides merged onto the base look.",
+ "hero": {
+  "role": "narrator / protagonist (first person 'I')",
+  "skin": "#F1E7DD",
+  "hair": {"style": "quiff", "color": "#8A4A26"},
+  "top": {"style": "hoodie", "color": "#1FA7C0", "accent": "#E8B92A"},
+  "bottom": {"style": "jeans", "color": "#2F4F9A", "shoes": "#DA2629"},
+  "accessories": [],
+  "outfits": {
+   "suit": {"top": {"style": "suit", "color": "#1E2230", "tie": "#E8B92A", "shirt": "#F4F4F2"}, "bottom": {"style": "plain", "color": "#1E2230", "shoes": "#111111"}},
+   "gold_suit": {"top": {"style": "suit", "color": "#D9A92B", "tie": "#1E2230", "shirt": "#F4F4F2"}, "bottom": {"style": "plain", "color": "#D9A92B", "shoes": "#111111"}, "accessories": ["sunglasses", "chain", "watch"]},
+   "cleaner": {"top": {"style": "uniform", "color": "#5A4FD6", "accent": "#F2C230"}, "bottom": {"style": "plain", "color": "#2A2C33", "shoes": "#1A1A1A"}},
+   "pajamas": {"top": {"style": "tshirt", "color": "#7FA8E6"}, "bottom": {"style": "plain", "color": "#7FA8E6", "shoes": "#F1E7DD"}},
+   "astronaut": {"top": {"style": "uniform", "color": "#EDEFF2", "accent": "#E2453A"}, "bottom": {"style": "plain", "color": "#EDEFF2", "shoes": "#9AA0AA"}, "accessories": ["helmet"]},
+   "chef": {"top": {"style": "coat", "color": "#F7F7F5", "shirt": "#F7F7F5"}, "bottom": {"style": "plain", "color": "#2A2C33", "shoes": "#1A1A1A"}},
+   "winter": {"top": {"style": "sweater", "color": "#C8413A"}, "bottom": {"style": "jeans", "color": "#2F4F9A", "shoes": "#5A3A22"}, "accessories": [{"type": "cap", "color": "#2F4F9A"}]},
+   "student": {"top": {"style": "hoodie", "color": "#1FA7C0", "accent": "#E8B92A"}, "bottom": {"style": "jeans", "color": "#2F4F9A", "shoes": "#DA2629"}, "accessories": ["backpack"]}
+  }
+ },
+ "rich_old_man": {
+  "role": "eccentric millionaire / mentor",
+  "skin": "#E8C4A0",
+  "hair": {"style": "fluffy", "color": "#F4F4F4"},
+  "top": {"style": "coat", "color": "#F4F4F2", "shirt": "#D8327E"},
+  "bottom": {"style": "plain", "color": "#F4F4F2", "shoes": "#C9A227"},
+  "accessories": [{"type": "glasses", "color": "#C9A227", "lens": "#6A2BC9"}, "mustache", "bushy_brows", "chain"]
+ },
+ "best_friend": {
+  "role": "hero's best friend, sidekick",
+  "skin": "#C68A5A",
+  "hair": {"style": "spiky", "color": "#1A1A1A"},
+  "top": {"style": "tshirt", "color": "#F2C230"},
+  "bottom": {"style": "shorts", "color": "#3A3F4A", "shoes": "#FFFFFF"},
+  "accessories": ["headphones"]
+ },
+ "mom": {
+  "role": "hero's mom",
+  "skin": "#F1E7DD",
+  "hair": {"style": "bun", "color": "#6B3A1E"},
+  "top": {"style": "sweater", "color": "#E26BA0"},
+  "bottom": {"style": "plain", "color": "#3A3F55", "shoes": "#2A2A2A"},
+  "accessories": []
+ },
+ "dad": {
+  "role": "hero's dad",
+  "skin": "#F1E7DD",
+  "hair": {"style": "balding", "color": "#5A3A22"},
+  "top": {"style": "tshirt", "color": "#5DBB63"},
+  "bottom": {"style": "jeans", "color": "#34405E", "shoes": "#5A3A22"},
+  "accessories": ["mustache"]
+ },
+ "teacher": {
+  "role": "strict teacher",
+  "skin": "#D9A27A",
+  "hair": {"style": "bob", "color": "#2A1A12"},
+  "top": {"style": "suit", "color": "#7A4FB0", "shirt": "#F4F4F2"},
+  "bottom": {"style": "skirt", "color": "#4A2F70", "shoes": "#1A1A1A"},
+  "accessories": [{"type": "round_glasses", "color": "#1A1A1A"}]
+ },
+ "boss": {
+  "role": "boss / businessman",
+  "skin": "#F1E7DD",
+  "hair": {"style": "short", "color": "#2A2A2A"},
+  "top": {"style": "suit", "color": "#2A2F3A", "tie": "#C8413A", "shirt": "#F4F4F2"},
+  "bottom": {"style": "plain", "color": "#2A2F3A", "shoes": "#111111"},
+  "accessories": ["watch"]
+ },
+ "scientist": {
+  "role": "scientist / inventor",
+  "skin": "#F1E7DD",
+  "hair": {"style": "fluffy_white", "color": "#F4F4F4"},
+  "top": {"style": "coat", "color": "#F7F7F5", "shirt": "#3E7BE6"},
+  "bottom": {"style": "plain", "color": "#3A3F4A", "shoes": "#1A1A1A"},
+  "accessories": [{"type": "round_glasses", "color": "#2A2A2A"}]
+ },
+ "girl": {
+  "role": "classmate / love interest / rival",
+  "skin": "#F3D9C4",
+  "hair": {"style": "ponytail", "color": "#E0B34A"},
+  "top": {"style": "hoodie", "color": "#F08AB8", "accent": "#FFFFFF"},
+  "bottom": {"style": "skirt", "color": "#4C6FB8", "shoes": "#FFFFFF"},
+  "accessories": []
+ },
+ "kid": {
+  "role": "little brother / kid",
+  "skin": "#F1E7DD",
+  "hair": {"style": "short", "color": "#E0A040"},
+  "top": {"style": "tshirt", "color": "#E2453A"},
+  "bottom": {"style": "shorts", "color": "#2F4F9A", "shoes": "#5DBB63"},
+  "accessories": [{"type": "cap", "color": "#3E7BE6"}],
+  "scale": 0.78
+ },
+ "villain": {
+  "role": "villain / scammer",
+  "skin": "#C9D1D9",
+  "hair": {"style": "mohawk", "color": "#2A1A3A"},
+  "top": {"style": "suit", "color": "#1B1B1F", "tie": "#7A1FA2", "shirt": "#3A3A3A"},
+  "bottom": {"style": "plain", "color": "#1B1B1F", "shoes": "#111111"},
+  "accessories": ["sunglasses", "cape"]
+ },
+ "king": {
+  "role": "king / royalty",
+  "skin": "#F1D2B0",
+  "hair": {"style": "short", "color": "#8A5A2A"},
+  "top": {"style": "coat", "color": "#8E1F2A", "shirt": "#F2C230"},
+  "bottom": {"style": "plain", "color": "#3A1A1A", "shoes": "#2A1A12"},
+  "accessories": ["crown", "beard", "cape"]
+ },
+ "police": {
+  "role": "police officer",
+  "skin": "#8D5A3B",
+  "hair": {"style": "short", "color": "#1A1A1A"},
+  "top": {"style": "uniform", "color": "#24407A", "accent": "#F2C230"},
+  "bottom": {"style": "plain", "color": "#1B2A4A", "shoes": "#111111"},
+  "accessories": [{"type": "cap", "color": "#1B2A4A"}]
+ },
+ "clerk": {
+  "role": "shop clerk / worker",
+  "skin": "#8D5A3B",
+  "hair": {"style": "short", "color": "#1A1A1A"},
+  "top": {"style": "uniform", "color": "#5A4FD6", "accent": "#F2C230"},
+  "bottom": {"style": "plain", "color": "#2A2C33", "shoes": "#1A1A1A"},
+  "accessories": []
+ },
+ "grandma": {
+  "role": "grandma",
+  "skin": "#EBCDB4",
+  "hair": {"style": "bun", "color": "#D8D8D8"},
+  "top": {"style": "sweater", "color": "#8FB8A8"},
+  "bottom": {"style": "skirt", "color": "#5A4A6A", "shoes": "#3A2A2A"},
+  "accessories": [{"type": "round_glasses", "color": "#C9A227"}]
+ }
+}

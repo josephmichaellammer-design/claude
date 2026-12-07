@@ -143,7 +143,11 @@ function buildSkyFeature(name, lighting) {
     const ring = new THREE.Mesh(new THREE.RingGeometry(190, 280, 64), new THREE.MeshBasicMaterial({ color: '#F3D3A6', side: THREE.DoubleSide, transparent: true, opacity: 0.75, fog: false }));
     ring.position.copy(p.position); ring.rotation.set(1.2, 0.3, 0.2); G.add(ring);
   } else if (name === 'two_suns') {
-    for (const [x, c] of [[-200, '#FFE9A8'], [150, '#FFB37A']]) { const s = new THREE.Mesh(new THREE.SphereGeometry(40, 24, 16), new THREE.MeshBasicMaterial({ color: c, fog: false, toneMapped: false })); s.position.set(x, 320, -900); G.add(s); }
+    const glowTex = TX.canvasTex('sunglow', 256, 256, (g, W, H) => { const r = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.22, 'rgba(255,250,220,0.95)'); r.addColorStop(0.4, 'rgba(255,220,140,0.35)'); r.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = r; g.fillRect(0, 0, W, H); });
+    for (const [x, y, c, k] of [[-120, 330, '#FFF4C8', 1.0], [105, 250, '#FFC27A', 0.8]]) {
+      const s = new THREE.Mesh(new THREE.SphereGeometry(42 * k, 24, 16), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(2.2), fog: false, toneMapped: false })); s.position.set(x, y, -900); G.add(s);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: c, transparent: true, depthWrite: false, fog: false, toneMapped: false, blending: THREE.AdditiveBlending })); halo.scale.set(300 * k, 300 * k, 1); halo.position.set(x, y, -880); G.add(halo);
+    }
   }
   return G;
 }
