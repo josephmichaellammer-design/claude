@@ -40,7 +40,7 @@ python produce.py --topic "a town where gravity switches off every Sunday"
 python produce.py --storyboard examples/smoke_test.json --name smoke-test --quality draft   # no API key needed
 python produce.py --name my-ep --preview 0,120,600          # render stills only, to check framing quickly
 python produce.py --name my-ep --from render --quality high # re-render after editing storyboard/style
-python produce.py --name my-ep --voice kokoro               # free offline stand-in voice (not the series voice)
+python produce.py --name my-ep --voice elevenlabs           # the exact series voice (needs an ElevenLabs key)
 python produce.py --name my-ep --voiceover adam.mp3 --voiceover-speed 1.4   # use a downloaded Adam file instead of the API
 python -m pipeline.script_writer "topic" > storyboard.json  # write the storyboard only, to edit by hand
 ```
@@ -64,7 +64,7 @@ The project folder holds every intermediate file. You can edit any of them and r
 |---|---|---|
 | storyboard | `pipeline/script_writer.py` | Calls the Claude API with the house style encoded in the system prompt. Structured outputs force valid sets, actions, props and camera values |
 | direct | `pipeline/storyboard.py` | Resolves the cast from the bible (the hero is locked), expands callbacks, splits long lines into coverage pairs, places actors and props, and sets the camera defaults and move mix |
-| voice | `pipeline/tts.py` | Kokoro voice blend, auto-calibrated to 207 wpm, with a +3 semitone formant-preserving lift and a narration EQ/compression chain. Measured sentence gaps are inserted |
+| voice | `pipeline/tts.py` | Kokoro sound-alike (default) or ElevenLabs Adam, read at 207 ÷ 1.4 wpm, then the series' 1.4× pitch-changing speed-up. Measured sentence gaps (0.43 s) are kept after the speed-up |
 | align | `pipeline/align.py` | Word onsets from faster-whisper, matched to the script; sentence bounds are exact |
 | timeline | `pipeline/timeline.py` | Cuts land 1 frame before each shot's first word, captions come from aligned words, and the tail is 0.45 s |
 | music | `pipeline/music.py` | An original cue per episode (seeded by the title): A minor at 112 BPM, pad, celesta and pluck bass, no drums |
@@ -86,29 +86,22 @@ Voice, alignment, music, mix and QC together add about 30 s per episode.
 
 On a machine with a GPU, Chromium uses real WebGL and renders much faster. Pass `--workers` to match your cores.
 
-## Exact voice
+## Voice
 
-The series voice is **ElevenLabs "Adam"** (`pNInz6obpgDQGcFmaJgB`) at the ElevenLabs web defaults, then sped up
-**1.4× with "Change audio pitch" on**, as CapCut does it. That is a tape-style speed-up: tempo, pitch and formants
-all rise together, +5.8 semitones. This is the default provider (`voice.provider = "elevenlabs"`, `voice.post` in
-`config/style.json`):
+The series voice is **ElevenLabs "Adam"** with one edit after generation: **1.4× speed with "Change audio pitch" on**,
+as CapCut does it. That is a tape-style speed-up, so tempo, pitch and formants all rise together (+5.8 semitones).
+The pipeline applies the same edit to whichever voice it uses (`voice.post` in `config/style.json`). Nothing else is
+added: no EQ or compression.
 
-- the whole script is sent in one request, the way the web app is used, with character timestamps for sync;
-- the 1.4× pitch-changing speed-up is applied, and nothing else: no EQ or compression;
-- every caption and cut is timed to the sped-up track.
+| Provider | What it is | Same voice? |
+|---|---|---|
+| `kokoro` (default) | Open-source sound-alike: Kokoro `am_eric` + `am_liam` 50/50 → 1.4× pitch edit. Picked from the licensed Kokoro voices by pitch, brightness, pace and speaker similarity, with nothing trained on reference audio. Measured: 208 wpm articulation (reference 207), 178 wpm overall (180), F0 195 Hz (209–213), brightness within 2% | No. A sound-alike: speaker similarity 0.25, same voice is 0.65 or more |
+| `elevenlabs` | Adam (`pNInz6obpgDQGcFmaJgB`) at web defaults, whole script in one request, then the 1.4× pitch edit | Yes. Needs an API key: `ELEVENLABS_API_KEY`, or a network secret for `api.elevenlabs.io` |
+| `--voiceover FILE` | Narration you export yourself (e.g. Adam from the ElevenLabs website). Add `--voiceover-speed 1.4` for a raw download | Yes |
 
-It needs an ElevenLabs API key, either as `ELEVENLABS_API_KEY` or as a network secret for `api.elevenlabs.io`.
-
-**Without a key:** download Adam from the ElevenLabs website using `narration.txt`, then run
-`python produce.py --name <name> --voiceover adam.mp3 --voiceover-speed 1.4`. If the export was already sped up in
-CapCut, leave out `--voiceover-speed`.
-
-**Checking it is the same voice:** `pipeline/voice_match.py` compares any narration with the reference using
-ECAPA-TDNN speaker embeddings, and QC reports that score for every episode. The reference profile is built once
-(`python -m pipeline.voice_match --reference ref.mp4 --save-profile`) and kept in gitignored `models/`. Held-out
-reference audio scores 0.88–0.96.
-
-`--voice kokoro` is a free offline stand-in with matched pitch and pace, but it is a different voice (0.27–0.39).
+QC scores speaker identity for every episode with `pipeline/voice_match.py` (ECAPA-TDNN). The reference profile is
+built once with `python -m pipeline.voice_match --reference ref.mp4 --save-profile` and kept in gitignored
+`models/`. Held-out reference audio scores 0.88–0.96.
 
 ## Credentials and integrations
 

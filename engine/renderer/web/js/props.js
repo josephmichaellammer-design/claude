@@ -100,11 +100,15 @@ export const PROPS = {
   chair: (o = {}) => { const G = new THREE.Group(); const c = mat(o.color || '#3FBF7A');
     const seat = rbox(2.0, 0.2, 2.0, c); seat.position.y = 1.0; G.add(seat); const back = rbox(2.0, 2.0, 0.2, c); back.position.set(0, 2.0, -0.95); G.add(back);
     for (const [x, z] of [[-0.85, -0.85], [0.85, -0.85], [-0.85, 0.85], [0.85, 0.85]]) { const l = box(0.12, 1.0, 0.12, mat('#2A2C33')); l.position.set(x, 0.5, z); G.add(l); } G.userData.seat = 1.1; return G; },
-  bed: (o = {}) => { const G = new THREE.Group(); const fr = rbox(4.6, 1.0, 7.2, mat(o.frame || '#F2F2F2'), { r: 0.15 }); fr.position.y = 0.5; G.add(fr);
-    const mt = rbox(4.3, 0.6, 6.9, mat('#FFFFFF'), { r: 0.2 }); mt.position.y = 1.25; G.add(mt);
-    const bl = rbox(4.4, 0.35, 4.4, mat(o.blanket || '#1FA7A0'), { r: 0.15 }); bl.position.set(0, 1.55, 1.2); G.add(bl);
-    const pl = rbox(3.0, 0.5, 1.2, mat('#FFFFFF'), { r: 0.22 }); pl.position.set(0, 1.75, -2.6); G.add(pl);
-    const hb = rbox(4.6, 2.6, 0.4, mat(o.frame || '#F2F2F2'), { r: 0.15 }); hb.position.set(0, 1.3, -3.6); G.add(hb); G.userData.seat = 1.6; return G; },
+  bed: (o = {}) => { const G = new THREE.Group();
+    // o.color tints the frame; a gold colour (or o.gold) makes a solid-gold bed: frame, pillow and blanket
+    const gold = o.gold || ['#d9a92b', '#e3b33a', 'gold'].includes(String(o.color || '').toLowerCase());
+    const frame = () => gold ? GOLD() : mat(o.frame || o.color || '#F2F2F2');
+    const fr = rbox(4.6, 1.0, 7.2, frame(), { r: 0.15 }); fr.position.y = 0.5; G.add(fr);
+    const mt = rbox(4.3, 0.6, 6.9, mat(gold ? '#F3D27A' : '#FFFFFF'), { r: 0.2 }); mt.position.y = 1.25; G.add(mt);
+    const bl = rbox(4.4, 0.35, 4.4, gold ? mat('#E8C24A', { metal: 0.7, rough: 0.3 }) : mat(o.blanket || '#1FA7A0'), { r: 0.15 }); bl.position.set(0, 1.55, 1.2); G.add(bl);
+    const pl = rbox(3.0, 0.5, 1.2, gold ? GOLD() : mat('#FFFFFF'), { r: 0.22 }); pl.position.set(0, 1.75, -2.6); G.add(pl);
+    const hb = rbox(4.6, 2.6, 0.4, frame(), { r: 0.15 }); hb.position.set(0, 1.3, -3.6); G.add(hb); G.userData.seat = 1.6; return G; },
   sofa: (o = {}) => { const G = new THREE.Group(); const c = mat(o.color || '#5B7BD6'); const b = rbox(6, 1.2, 2.4, c); b.position.y = 0.9; G.add(b); const bk = rbox(6, 2.0, 0.7, c); bk.position.set(0, 2.0, -0.85); G.add(bk);
     for (const x of [-2.85, 2.85]) { const a = rbox(0.7, 1.6, 2.4, c); a.position.set(x, 1.3, 0); G.add(a); } G.userData.seat = 1.5; return G; },
   lounge_chair: (o = {}) => { const G = new THREE.Group(); const c = mat(o.color || '#F4F4F2'); const b = rbox(2.4, 0.8, 5.5, c, { r: 0.2 }); b.position.set(0, 0.6, 0.6); G.add(b);

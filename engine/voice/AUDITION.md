@@ -1,7 +1,7 @@
 # Checking a voice against the reference
 
 The series voice is ElevenLabs Adam at 1.4× speed with pitch change, and it is the pipeline default
-(see README, "Exact voice"). Use this page to check any voice against the reference by speaker identity, for
+(see README, "Voice"). Use this page to check any voice against the reference by speaker identity, for
 example a new series voice or an export from another app.
 
 ## 1. Generate auditions

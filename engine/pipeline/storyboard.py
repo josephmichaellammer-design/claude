@@ -380,6 +380,8 @@ def direct(sb: Storyboard) -> dict:
                         d["on"] = tgt
                 if f in ("zzz", "question", "exclamation", "hearts", "anger", "idea") and actors:
                     d["on"] = cam.get("subject") if cam.get("subject") in {x["id"] for x in actors} else actors[0]["id"]
+                    if f == "zzz":  # the z's belong to whoever is asleep, not to whoever is framed
+                        d["on"] = next((x["id"] for x in actors if x.get("action") in ("sleep", "lie_awake")), d["on"])
                 fx.append(d)
             shot["fx"] = fx
         if s.callback_of is not None:

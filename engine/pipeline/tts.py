@@ -154,7 +154,7 @@ class KokoroTTS:
 
     def calibrated_speed(self) -> float:
         try:
-            return json.loads(CAL_FILE.read_text()).get(self.key, 1.0)
+            return json.loads(CAL_FILE.read_text()).get(self.key, style()["voice"]["kokoro"].get("base_speed", 1.0))
         except FileNotFoundError:
             return style()["voice"]["kokoro"].get("base_speed", 1.0)
 
@@ -168,20 +168,34 @@ class KokoroTTS:
         return trim(a, sr), sr
 
     def render(self, sentences: list[Sentence], log=print) -> np.ndarray:
-        target = style()["voice"]["target_articulation_wpm_measured"]
+        # the read is calibrated so that the rate is right AFTER the post speed-up (voice.post.kokoro.speed)
+        post = float(style()["voice"].get("post", {}).get("kokoro", {}).get("speed", 1.0))
+        target = style()["voice"]["target_articulation_wpm_measured"] / post
+        self.key = f"{self.key}@{target:.1f}"
         speed = self.calibrated_speed()
         nwords = sum(len(s.words) for s in sentences)
-        for attempt in range(3):
+        tried, best = [], None
+        for attempt in range(5):
             clips = []
             for s in sentences:
                 a, sr = self.synth(s.text, speed)
                 clips.append(resample(a, sr))
             talk = sum(len(c) for c in clips) / SR
             wpm = nwords / talk * 60
-            log(f"  kokoro speed {speed:.3f}: {wpm:.0f} wpm articulation (target {target})")
-            if abs(wpm / target - 1) < 0.035 or attempt == 2:
+            log(f"  kokoro speed {speed:.3f}: {wpm:.0f} wpm articulation (target {target:.0f})")
+            tried.append((speed, wpm))
+            if best is None or abs(wpm - target) < abs(best[1] - target):
+                best = (speed, wpm, clips)
+            if abs(wpm / target - 1) < 0.025:
                 break
-            speed = float(np.clip(speed * target / wpm, 0.7, 1.5))
+            if len(tried) >= 2:  # Kokoro's rate is not proportional to `speed`: fit a line through what we measured
+                xs, ys = np.array([t[0] for t in tried]), np.array([t[1] for t in tried])
+                k, b = np.polyfit(xs, ys, 1) if np.ptp(xs) > 1e-3 else (ys.mean() / xs.mean(), 0.0)
+                nxt = (target - b) / k if k > 1e-6 else speed * target / wpm
+            else:
+                nxt = speed * target / wpm
+            speed = float(np.clip(nxt, 0.5, 1.6))
+        speed, wpm, clips = best
         self.save_speed(speed)
         track, t = [], 0.0
         for s, c in zip(sentences, clips):
@@ -306,6 +320,8 @@ def render_voice(shots: list[dict], out_dir: Path, provider: str | None = None, 
                 "post_speed": speed, "pitch_follows_speed": True, "timing_source": src}
         return finish(a, sentences, times, out_dir, vs["elevenlabs"].get("gaps", "keep"), meta, log)
     eng = ElevenLabsTTS() if provider == "elevenlabs" else KokoroTTS()
+    for s in sentences:  # pauses are inserted before the speed-up, so pre-stretch them to land on the measured gaps
+        s.gap_after *= speed
     voice = eng.render(sentences, log=log)
     if speed != 1.0:
         from .voiceover import varispeed

@@ -1,0 +1,1067 @@
+{
+ "title": "Everyone gets a superpower at 13, and mine was the worst one",
+ "logline": "In a world where everyone gets a superpower at thirteen, a kid gets the power to put anyone to sleep, including himself, until a gold-touch billionaire who can't sleep needs exactly that.",
+ "world_sky_feature": "none",
+ "music_mood": "mysterious",
+ "cast": [
+  {
+   "id": "hero",
+   "preset": "hero"
+  },
+  {
+   "id": "best_friend",
+   "preset": "best_friend"
+  },
+  {
+   "id": "girl",
+   "preset": "girl"
+  },
+  {
+   "id": "rich_old_man",
+   "preset": "rich_old_man"
+  },
+  {
+   "id": "mom",
+   "preset": "mom"
+  },
+  {
+   "id": "dad",
+   "preset": "dad"
+  },
+  {
+   "id": "teacher",
+   "preset": "teacher"
+  },
+  {
+   "id": "villain",
+   "preset": "villain"
+  }
+ ],
+ "shots": [
+  {
+   "say": "In my world, everyone gets a superpower on their thirteenth birthday.",
+   "set": "town_aerial",
+   "camera": {
+    "size": "EWS",
+    "view": "aerial"
+   }
+  },
+  {
+   "say": "You blow out the candles,",
+   "set": "kitchen",
+   "props": [
+    {
+     "name": "table",
+     "id": "t"
+    },
+    {
+     "name": "cake",
+     "id": "cake",
+     "near": "best_friend"
+    }
+   ],
+   "camera": {
+    "size": "FS",
+    "subject": "best_friend"
+   },
+   "fx": [
+    "sparkle"
+   ],
+   "pause_after": "none",
+   "actors": [
+    {
+     "id": "best_friend",
+     "action": "idle",
+     "expression": "excited"
+    }
+   ]
+  },
+  {
+   "say": "and boom, your power wakes up.",
+   "set": "kitchen",
+   "actors": [
+    {
+     "id": "best_friend",
+     "action": "cheer",
+     "expression": "excited"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "best_friend"
+   },
+   "fx": [
+    "sparkle"
+   ]
+  },
+  {
+   "say": "My best friend got super speed,",
+   "set": "street",
+   "actors": [
+    {
+     "id": "best_friend",
+     "action": "run",
+     "expression": "excited",
+     "walk_to": "right"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "best_friend"
+   },
+   "pause_after": "none"
+  },
+  {
+   "say": "so now he delivers pizza before you even order it.",
+   "set": "building_front",
+   "sign_text": "PIZZA",
+   "actors": [
+    {
+     "id": "best_friend",
+     "action": "give",
+     "expression": "happy",
+     "holding": "pizza",
+     "position": "left",
+     "facing": "partner"
+    },
+    {
+     "id": "dad",
+     "action": "idle",
+     "expression": "shocked",
+     "position": "right",
+     "facing": "partner"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "best_friend",
+    "side": "three_quarter_left"
+   }
+  },
+  {
+   "say": "The girl next door can fly,",
+   "set": "rooftop",
+   "actors": [
+    {
+     "id": "girl",
+     "action": "jump",
+     "expression": "excited"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "girl",
+    "angle": "low",
+    "look_up": true
+   },
+   "pause_after": "none"
+  },
+  {
+   "say": "so she hasn't taken the bus in years.",
+   "set": "street",
+   "actors": [
+    {
+     "id": "girl",
+     "action": "arms_out",
+     "expression": "smug"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "girl"
+   }
+  },
+  {
+   "say": "And the old man down the street",
+   "set": "mansion_aerial",
+   "camera": {
+    "size": "EWS",
+    "view": "aerial"
+   },
+   "pause_after": "none"
+  },
+  {
+   "say": "turns everything he touches into gold.",
+   "set": "mansion_hall",
+   "actors": [
+    {
+     "id": "rich_old_man",
+     "action": "present",
+     "expression": "smug",
+     "holding": "coin"
+    }
+   ],
+   "camera": {
+    "size": "CU",
+    "subject": "rich_old_man"
+   },
+   "fx": [
+    "sparkle"
+   ]
+  },
+  {
+   "say": "Gold car, gold chair, gold everything.",
+   "set": "pool_deck",
+   "actors": [
+    {
+     "id": "rich_old_man",
+     "action": "lounge",
+     "expression": "happy",
+     "on": "lc"
+    }
+   ],
+   "props": [
+    {
+     "name": "lounge_chair",
+     "id": "lc",
+     "color": "#D9A92B"
+    },
+    {
+     "name": "sports_car",
+     "id": "car",
+     "color": "#D9A92B",
+     "placement": "behind"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "rich_old_man"
+   },
+   "fx": [
+    "sparkle"
+   ]
+  },
+  {
+   "say": "So when I turned thirteen, I had big plans.",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "read",
+     "expression": "determined",
+     "holding": "book",
+     "on": "bed"
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "id": "bed"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "hero"
+   }
+  },
+  {
+   "say": "Fly to school,",
+   "set": "rooftop",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "arms_out",
+     "expression": "starry"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "hero",
+    "angle": "low",
+    "look_up": true
+   },
+   "pause_after": "none"
+  },
+  {
+   "say": "get super strong,",
+   "set": "street",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "carry",
+     "expression": "determined"
+    }
+   ],
+   "camera": {
+    "size": "FS",
+    "subject": "hero"
+   },
+   "pause_after": "none"
+  },
+  {
+   "say": "get super rich.",
+   "set": "mansion_hall",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "celebrate",
+     "expression": "starry",
+     "outfit": "gold_suit"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "hero"
+   },
+   "fx": [
+    "money_rain"
+   ]
+  },
+  {
+   "say": "I blew out my candles,",
+   "set": "kitchen",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "idle",
+     "expression": "determined"
+    },
+    {
+     "id": "mom",
+     "action": "cheer",
+     "expression": "happy",
+     "position": "back_left"
+    },
+    {
+     "id": "dad",
+     "action": "cheer",
+     "expression": "happy",
+     "position": "back_right"
+    }
+   ],
+   "props": [
+    {
+     "name": "table",
+     "id": "t"
+    },
+    {
+     "name": "cake",
+     "id": "cake",
+     "near": "hero"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "hero"
+   },
+   "pause_after": "none"
+  },
+  {
+   "say": "closed my eyes,",
+   "set": "kitchen",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "idle",
+     "expression": "blink"
+    }
+   ],
+   "camera": {
+    "size": "CU",
+    "subject": "hero"
+   },
+   "pause_after": "none"
+  },
+  {
+   "say": "and I felt it.",
+   "set": "kitchen",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "idle",
+     "expression": "shocked"
+    }
+   ],
+   "camera": {
+    "size": "ECU",
+    "subject": "hero",
+    "move": "punch_in"
+   },
+   "pause_after": "reveal"
+  },
+  {
+   "say": "My power? Anyone I point at falls asleep.",
+   "set": "living_room",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "point",
+     "expression": "excited",
+     "position": "left",
+     "facing": "partner"
+    },
+    {
+     "id": "dad",
+     "action": "sit",
+     "expression": "sleepy",
+     "on": "sofa",
+     "position": "right"
+    }
+   ],
+   "props": [
+    {
+     "name": "sofa",
+     "id": "sofa"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "dad"
+   },
+   "fx": [
+    "zzz"
+   ]
+  },
+  {
+   "say": "Cool, right?",
+   "set": "living_room",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "idle",
+     "expression": "smug"
+    }
+   ],
+   "camera": {
+    "size": "CU",
+    "subject": "hero"
+   },
+   "pause_after": "short"
+  },
+  {
+   "say": "Except I fall asleep too,",
+   "set": "living_room",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "sleep",
+     "expression": "sleepy"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "hero",
+    "angle": "high"
+   },
+   "fx": [
+    "zzz"
+   ],
+   "pause_after": "none"
+  },
+  {
+   "say": "every single time.",
+   "set": "living_room",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "idle",
+     "expression": "sleepy"
+    }
+   ],
+   "camera": {
+    "size": "CU",
+    "subject": "hero"
+   },
+   "fx": [
+    "zzz"
+   ]
+  },
+  {
+   "say": "And hero tryouts were in three days.",
+   "set": "building_front",
+   "sign_text": "HERO TRYOUTS",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "look_up",
+     "expression": "worried"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "hero",
+    "angle": "low"
+   }
+  },
+  {
+   "say": "First prize was one million dollars.",
+   "set": "studio",
+   "props": [
+    {
+     "name": "big_screen",
+     "id": "scr",
+     "screen": {
+      "kind": "card",
+      "title": "Hero tryouts: first prize",
+      "value": "$1,000,000"
+     }
+    }
+   ],
+   "camera": {
+    "size": "INSERT",
+    "subject": "scr"
+   }
+  },
+  {
+   "say": "How do you win when your power knocks you out?",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "think",
+     "expression": "confused"
+    }
+   ],
+   "camera": {
+    "size": "MCU",
+    "subject": "hero"
+   },
+   "fx": [
+    "question"
+   ]
+  },
+  {
+   "say": "I tried it on a bank robber,",
+   "set": "street",
+   "actors": [
+    {
+     "id": "villain",
+     "action": "run",
+     "expression": "evil",
+     "holding": "money_stack",
+     "position": "right"
+    },
+    {
+     "id": "hero",
+     "action": "point",
+     "expression": "determined",
+     "position": "left",
+     "facing": "partner"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "villain"
+   },
+   "pause_after": "none"
+  },
+  {
+   "say": "and we both fell asleep in the street.",
+   "set": "street",
+   "actors": [
+    {
+     "id": "villain",
+     "action": "sleep",
+     "expression": "sleepy",
+     "position": "right"
+    },
+    {
+     "id": "hero",
+     "action": "sleep",
+     "expression": "sleepy",
+     "position": "left"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "hero",
+    "angle": "high"
+   },
+   "fx": [
+    "zzz"
+   ]
+  },
+  {
+   "say": "I tried it on my teacher before a test,",
+   "set": "classroom",
+   "actors": [
+    {
+     "id": "teacher",
+     "action": "talk",
+     "expression": "angry",
+     "position": "right",
+     "facing": "partner"
+    },
+    {
+     "id": "hero",
+     "action": "point",
+     "expression": "determined",
+     "position": "left",
+     "facing": "partner"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "hero"
+   },
+   "pause_after": "none"
+  },
+  {
+   "say": "and woke up with a zero.",
+   "set": "studio",
+   "props": [
+    {
+     "name": "big_screen",
+     "id": "scr",
+     "screen": {
+      "kind": "card",
+      "title": "Math test",
+      "value": "0 / 100",
+      "value_color": "#E2453A"
+     }
+    }
+   ],
+   "camera": {
+    "size": "INSERT",
+    "subject": "scr",
+    "move": "punch_in"
+   }
+  },
+  {
+   "say": "I even tried it on myself,",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "point",
+     "expression": "thinking",
+     "outfit": "pajamas",
+     "facing": "camera"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "hero"
+   },
+   "pause_after": "none"
+  },
+  {
+   "say": "and slept for fourteen hours.",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "sleep",
+     "expression": "sleepy",
+     "outfit": "pajamas",
+     "on": "bed"
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "id": "bed"
+    },
+    {
+     "name": "clock",
+     "id": "clk",
+     "placement": "behind"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "hero",
+    "angle": "high"
+   },
+   "fx": [
+    "zzz"
+   ]
+  },
+  {
+   "say": "Nothing worked.",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "sit",
+     "expression": "sad",
+     "outfit": "pajamas",
+     "on": "bed"
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "id": "bed"
+    }
+   ],
+   "camera": {
+    "size": "CU",
+    "subject": "hero"
+   }
+  },
+  {
+   "say": "Then, the night before tryouts,",
+   "set": "town_aerial",
+   "lighting": "night",
+   "camera": {
+    "size": "EWS",
+    "view": "aerial"
+   },
+   "pause_after": "none"
+  },
+  {
+   "say": "someone knocked on my door.",
+   "set": "building_front",
+   "lighting": "day",
+   "actors": [
+    {
+     "id": "rich_old_man",
+     "action": "idle",
+     "expression": "worried"
+    }
+   ],
+   "props": [
+    {
+     "name": "door",
+     "id": "door",
+     "placement": "behind"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "rich_old_man"
+   }
+  },
+  {
+   "say": "It was the gold man.",
+   "set": "building_front",
+   "lighting": "day",
+   "actors": [
+    {
+     "id": "rich_old_man",
+     "action": "idle",
+     "expression": "sleepy"
+    }
+   ],
+   "camera": {
+    "size": "CU",
+    "subject": "rich_old_man",
+    "move": "punch_in"
+   }
+  },
+  {
+   "say": "He said, kid, I haven't slept in forty years.",
+   "set": "building_front",
+   "lighting": "day",
+   "actors": [
+    {
+     "id": "rich_old_man",
+     "action": "talk",
+     "expression": "sad"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "rich_old_man"
+   }
+  },
+  {
+   "say": "Everything I touch turns into gold.",
+   "set": "mansion_hall",
+   "actors": [
+    {
+     "id": "rich_old_man",
+     "action": "present",
+     "expression": "smug",
+     "holding": "coin"
+    }
+   ],
+   "camera": {
+    "size": "CU",
+    "subject": "rich_old_man"
+   },
+   "fx": [
+    "sparkle"
+   ],
+   "callback_of": 8,
+   "pause_after": "short"
+  },
+  {
+   "say": "Including my pillow.",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "rich_old_man",
+     "action": "lie_awake",
+     "expression": "sleepy",
+     "on": "bed"
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "id": "bed",
+     "color": "#D9A92B"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "rich_old_man",
+    "angle": "high"
+   },
+   "pause_after": "reveal"
+  },
+  {
+   "say": "I looked at my finger,",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "think",
+     "expression": "thinking",
+     "outfit": "pajamas"
+    }
+   ],
+   "camera": {
+    "size": "CU",
+    "subject": "hero"
+   },
+   "fx": [
+    "idea"
+   ],
+   "pause_after": "none"
+  },
+  {
+   "say": "and I pointed.",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "point",
+     "expression": "determined",
+     "outfit": "pajamas",
+     "position": "left",
+     "facing": "partner"
+    },
+    {
+     "id": "rich_old_man",
+     "action": "lie_awake",
+     "expression": "shocked",
+     "on": "bed",
+     "position": "right"
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "id": "bed",
+     "color": "#D9A92B"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "hero",
+    "move": "punch_in"
+   },
+   "pause_after": "short"
+  },
+  {
+   "say": "He fell asleep instantly.",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "rich_old_man",
+     "action": "sleep",
+     "expression": "sleepy",
+     "on": "bed"
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "id": "bed",
+     "color": "#D9A92B"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "rich_old_man",
+    "angle": "high"
+   },
+   "fx": [
+    "zzz"
+   ]
+  },
+  {
+   "say": "So did I, right on his floor.",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "sleep",
+     "expression": "sleepy",
+     "outfit": "pajamas"
+    }
+   ],
+   "props": [],
+   "camera": {
+    "size": "WS",
+    "subject": "hero",
+    "angle": "high"
+   },
+   "fx": [
+    "zzz"
+   ]
+  },
+  {
+   "say": "The next morning, he sent me one million dollars.",
+   "set": "studio",
+   "props": [
+    {
+     "name": "big_screen",
+     "id": "scr",
+     "screen": {
+      "kind": "balance",
+      "title": "Balance",
+      "value": "$1,000,000.00"
+     }
+    }
+   ],
+   "camera": {
+    "size": "INSERT",
+    "subject": "scr",
+    "move": "punch_in"
+   },
+   "fx": [
+    "money_rain"
+   ]
+  },
+  {
+   "say": "And he hired me for every single night.",
+   "set": "mansion_hall",
+   "actors": [
+    {
+     "id": "rich_old_man",
+     "action": "give",
+     "expression": "happy",
+     "holding": "briefcase",
+     "position": "right",
+     "facing": "partner"
+    },
+    {
+     "id": "hero",
+     "action": "celebrate",
+     "expression": "excited",
+     "outfit": "suit",
+     "position": "left",
+     "facing": "partner"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "hero",
+    "side": "three_quarter_right"
+   }
+  },
+  {
+   "say": "I didn't become a superhero.",
+   "set": "rooftop",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "arms_out",
+     "expression": "starry"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "hero",
+    "angle": "low",
+    "look_up": true
+   },
+   "callback_of": 11,
+   "pause_after": "reveal"
+  },
+  {
+   "say": "I became a sleeping pill with legs.",
+   "set": "mansion_hall",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "shrug",
+     "expression": "disappointed",
+     "outfit": "suit"
+    }
+   ],
+   "camera": {
+    "size": "CU",
+    "subject": "hero"
+   }
+  },
+  {
+   "say": "Now every night, I put a billionaire to sleep.",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "point",
+     "expression": "neutral",
+     "outfit": "suit",
+     "position": "left",
+     "facing": "partner"
+    },
+    {
+     "id": "rich_old_man",
+     "action": "sleep",
+     "expression": "sleepy",
+     "on": "bed",
+     "position": "right"
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "id": "bed",
+     "color": "#D9A92B"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "hero",
+    "angle": "high"
+   },
+   "fx": [
+    "zzz"
+   ]
+  },
+  {
+   "say": "And every morning, I wake up on his floor.",
+   "set": "mansion_hall",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "sleep",
+     "expression": "sleepy",
+     "outfit": "suit"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "hero",
+    "angle": "high"
+   },
+   "fx": [
+    "zzz"
+   ],
+   "pause_after": "short",
+   "props": []
+  },
+  {
+   "say": "Gold floors are freezing.",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "hug_self",
+     "expression": "worried",
+     "outfit": "suit"
+    }
+   ],
+   "camera": {
+    "size": "CU",
+    "subject": "hero"
+   }
+  }
+ ]
+}
