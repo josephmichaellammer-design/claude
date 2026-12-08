@@ -885,7 +885,7 @@
   },
   {
    "say": "So did I, right on his floor.",
-   "set": "bedroom",
+   "set": "mansion_hall",
    "actors": [
     {
      "id": "hero",
@@ -914,7 +914,8 @@
      "screen": {
       "kind": "balance",
       "title": "Balance",
-      "value": "$1,000,000.00"
+      "value": "$1,000,000.00",
+      "value_color": "#1FAF5A"
      }
     }
    ],
