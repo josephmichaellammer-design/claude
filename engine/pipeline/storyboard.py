@@ -47,7 +47,7 @@ BottomStyle = _lit(V["bottom_styles"])
 Accessory = _lit(V["accessories"])
 ScreenKind = _lit(V["screen_kinds"])
 Preset = _lit([k for k in characters() if not k.startswith("_")])
-Mood = Literal["mysterious", "upbeat", "tense", "dreamy", "triumphant", "sad"]
+Mood = Literal["storytime", "mysterious", "upbeat", "tense", "dreamy", "triumphant", "sad"]
 
 HOLDABLE = ["phone", "coin", "money_stack", "lottery_ticket", "magnifying_glass", "cocktail", "juice_glass", "mug",
             "bucket", "mop", "broom", "shovel", "metal_detector", "book", "briefcase", "gift", "trophy", "pizza", "burger"]
@@ -142,7 +142,7 @@ class Storyboard(BaseModel):
     title: str
     logline: str = Field(description="one-sentence premise")
     world_sky_feature: Sky = Field(description="the impossible element that defines this video's world, or none")
-    music_mood: Mood = "mysterious"
+    music_mood: Mood = "storytime"
     cast: List[CastSpec]
     shots: List[ShotSpec]
 

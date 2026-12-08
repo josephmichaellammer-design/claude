@@ -20,6 +20,7 @@ NOTE = {n: i for i, n in enumerate(["C", "C#", "D", "D#", "E", "F", "F#", "G", "
 
 # mood -> (bpm, [(root, quality), ...] one chord per bar)
 MOODS = {
+    "storytime":  (112, [("E", "m"), ("C", "M"), ("G", "M"), ("D", "M"), ("E", "m"), ("C", "M"), ("A", "m"), ("B", "M")]),  # E-centred, 112 bpm: the key/tempo measured across the references
     "mysterious": (112, [("A", "m"), ("F", "M"), ("D", "m"), ("E", "M"), ("A", "m"), ("F", "M"), ("G", "M"), ("E", "M")]),
     "upbeat":     (120, [("C", "M"), ("G", "M"), ("A", "m"), ("F", "M")]),
     "tense":      (100, [("D", "m"), ("A#", "M"), ("G", "m"), ("A", "M")]),
@@ -183,3 +184,25 @@ if __name__ == "__main__":
     out = sys.argv[2] if len(sys.argv) > 2 else f"music_{mood}.wav"
     sf.write(out, compose(30, mood, seed="demo"), SR, subtype="PCM_24")
     print(out)
+
+
+def load_track(path, duration: float, offset: float = 0.0, sr: int = SR) -> np.ndarray:
+    """A music file the user has rights to -> stereo float at `sr`, looped with a 2 s crossfade to cover
+    `duration`, 0.4 s fade-in and 2 s fade-out. Level is set later by the mixer (style.audio)."""
+    import subprocess
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", f"{offset:.3f}", "-i", str(path), "-vn", "-ac", "2", "-ar", str(sr), "-f", "f32le", "-"],
+                       capture_output=True, check=True)
+    a = np.frombuffer(r.stdout, np.float32).reshape(-1, 2).copy()
+    if not len(a):
+        raise ValueError(f"no audio decoded from {path}")
+    n, xf = int(duration * sr), int(2.0 * sr)
+    out = a
+    while len(out) < n:
+        k = min(xf, len(out) // 2, len(a) // 2)
+        ramp = np.linspace(0, 1, k, dtype=np.float32)[:, None]
+        out = np.concatenate([out[:-k], out[-k:] * (1 - ramp) + a[:k] * ramp, a[k:]])
+    out = out[:n]
+    fi, fo = int(0.4 * sr), int(2.0 * sr)
+    out[:fi] *= np.linspace(0, 1, fi, dtype=np.float32)[:, None]
+    out[-fo:] *= np.linspace(1, 0, fo, dtype=np.float32)[:, None]
+    return out

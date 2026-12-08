@@ -67,9 +67,9 @@ The project folder holds every intermediate file. You can edit any of them and r
 | voice | `pipeline/tts.py` | Kokoro sound-alike (default) or ElevenLabs Adam, read at 207 ÷ 1.4 wpm, then the series' 1.4× pitch-changing speed-up. Measured sentence gaps (0.43 s) are kept after the speed-up |
 | align | `pipeline/align.py` | Word onsets from faster-whisper, matched to the script; sentence bounds are exact |
 | timeline | `pipeline/timeline.py` | Cuts land 1 frame before each shot's first word, captions come from aligned words, and the tail is 0.45 s |
-| music | `pipeline/music.py` | An original cue per episode (seeded by the title): A minor at 112 BPM, pad, celesta and pluck bass, no drums |
+| music | `pipeline/music.py` | An original cue per episode (seeded by the title): E minor at 112 BPM (the key and tempo measured across all three references), pad, celesta and pluck bass, no drums. Or `--music FILE`: your own track, looped and faded to length |
 | render | `pipeline/render.py` → `renderer/` | Three.js in headless Chromium, frame-exact, in parallel worker segments |
-| mix | `pipeline/mix.py` | Voice at −14 LUFS, music 10 dB under, no ducking, true-peak limit at −1 dBTP, then AAC mux |
+| mix | `pipeline/mix.py` | Voice at −14 LUFS, music 7 dB under (measured in references B and C), no ducking, true-peak limit at −1 dBTP, then AAC mux |
 | qc | `pipeline/qc.py` + `pipeline/videostats.py` | Measures the result with the same code used on the reference and writes `qc.md` |
 
 ## Render cost
@@ -102,6 +102,15 @@ added: no EQ or compression.
 QC scores speaker identity for every episode with `pipeline/voice_match.py` (ECAPA-TDNN). The reference profile is
 built once with `python -m pipeline.voice_match --reference ref.mp4 --save-profile` and kept in gitignored
 `models/`. Held-out reference audio scores 0.88–0.96.
+
+## Music
+
+Every episode ships with a music bed. By default it is an original cue, so the video is safe to post anywhere.
+
+The series track that runs under references A and C is somebody else's audio and is not bundled or extracted. To use it, or any other track:
+
+- **In TikTok or CapCut** (the usual route): render with `--no-music`, upload, then tap the sound on the original video → *Use this sound*, or add it in CapCut. Set the sound level so the voice stays on top. The references sit the music about 7 dB under the voice.
+- **A file you have rights to:** `python produce.py --name my-episode --from music --music track.mp3 [--music-offset 12.5]`. The track is looped with crossfades, faded in and out, and levelled 7 dB under the voice automatically.
 
 ## Credentials and integrations
 

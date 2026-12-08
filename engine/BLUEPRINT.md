@@ -85,6 +85,30 @@ The supporting cast is in `config/characters.json`. The script writer reuses the
 - **The sky signature** is the premise made visible: mirror_town, giant_moon, floating_islands, ringed_planet or two_suns. It should appear in at least 25% of shots, usually through the low look-up angle [E from M].
 - Background extras animate in loops; shadows are always on.
 
+## 3b. Three-reference study (v2 look)
+
+Two more episodes from the genre were measured: B (143 s, a different creator) and C (124 s, the same narrator as A, speaker similarity 0.95, and the same music track as A).
+
+| | A | B | C |
+|---|---|---|---|
+| Shots / mean length | 58 / 2.30 s | 65 / 2.21 s | 51 / 2.43 s |
+| Content length (no end card) | ~131 s | ~141 s | ~122 s |
+| Mean saturation / value | 0.46 / 0.63 | 0.40 / 0.66 | 0.61 / 0.41 (moody) |
+| Music under voice | 11.5 dB | 7.0 dB | 7.1 dB |
+| Music key / tempo | E / ~112 | E / ~152 | E / ~161 (same track as A) |
+
+What separates their picture from a flat render, and how the engine now does each one:
+
+- **Close-ups keep the whole head.** The hair top sits at about 0.2 of frame height and the eyes at about 0.48, with shoulders filling the bottom. Implemented as CU 5.6 units, ECU 3.8 and MCU 7.0 of frame height, with the head centre at 0.45–0.47.
+- **Wider lenses at closer range** give perspective instead of telephoto flatness: 38–50° vertical FOV.
+- **Variety without direction:** a slight low angle by default (−4° to −8°) and a 3/4 azimuth that changes from cut to cut. Low and worm angles get a 4° dutch roll.
+- **Shallow focus** on everything MS and tighter, with strong background blur on CUs and inserts.
+- **Sunlight through a window.** Interiors get a spot light projecting a soft window-pane pattern across the back wall and the characters, so they cast shadows on the wall. Light is warm, with a softer fill.
+- **Dressed rooms:** striped wallpaper, wainscot and chair rail, crown moulding, curtains on rods, framed art, rugs and lamps.
+- **Exteriors:** big sun-shaded cumulus clouds, a deeper blue sky, and a proper suburban `house_front` (porch, door, shutters, lawn, hedges, trees) for "knock at my door" beats.
+- **Grade:** bloom with a high threshold, a warm soft-light tint, and a vignette that darkens the corners. UI inserts skip bloom, DOF and the grade so their text stays crisp.
+- **Length:** the writer now targets 115–140 s (340–420 words, 50–65 shots).
+
 ## 4. Camera grammar
 
 | Shot | Use | Vertical FOV [E] | Frame height [E] | Head position from top [E] |

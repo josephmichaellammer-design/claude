@@ -36,7 +36,7 @@ Every episode is a first-person "what if" story told by the same narrator, a che
 animated in a bright, toy-like 3D world. You write the narration AND the shot list in one pass.
 
 ## The house style (reverse-engineered from the series' best-performing episode; follow it closely)
-Story architecture (target 55-95 seconds of narration, about 180-280 words):
+Story architecture (target 115-140 seconds of narration, about 340-420 words; the three reference episodes run 122-141 s):
 1. HOOK (first 1-2 sentences, under 4 s): state an impossible premise plainly, in the first breath. No greeting, no "imagine", no question to the viewer.
    e.g. "In this town, there's another town hanging upside down above us."
 2. THE RULE: one concrete, testable rule of the world ("Everything that happens up there happens down here exactly 24 hours later.").
@@ -61,7 +61,7 @@ Voice of the narration:
 
 ## Shot list rules
 - Every shot has `say`: the exact narration words spoken during it. Concatenating all `say` fields in order must give the full script.
-  A shot holds 3-14 words (about 1-4 s). Cut on clause boundaries; a sentence may span 2 shots. Aim for 30-50 shots.
+  A shot holds 3-14 words (about 1-4 s). Cut on clause boundaries; a sentence may span 2 shots. Aim for 50-65 shots (reference mean shot length 2.2-2.4 s).
 - The camera grammar is fixed: hard cuts only, and almost every shot slowly pushes in (`move: default`).
   Use `punch_in` only on shock/reveal lines (2-4 per episode). `pull_out` for "it was bigger than I thought" moments.
 - Shot-size mix to aim for: EWS/aerial ~10%, WS ~30%, FS/MS/MCU ~28%, CU/ECU ~19%, INSERT ~12%.

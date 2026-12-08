@@ -9,11 +9,11 @@ import { Avatar } from './characters.js';
 
 // ---------------- lighting ----------------
 export const LIGHTING = {
-  day:      { sun: '#FFF3E2', sunI: 2.9, sunDir: [30, 55, 22], hemiSky: '#D4E8FF', hemiGround: '#A7A296', hemiI: 1.25, sky: ['#5C8FC4', '#8DB3DF', '#CBD9EC'], fog: '#BDB8CC', fogNear: 80, fogFar: 460, exposure: 1.0 },
+  day:      { sun: '#FFEBD2', sunI: 3.3, sunDir: [30, 55, 22], hemiSky: '#CFE4FF', hemiGround: '#A99F8E', hemiI: 1.05, sky: ['#3F7FD0', '#7FB2EC', '#D6E6F6'], fog: '#C9D3E2', fogNear: 90, fogFar: 520, exposure: 1.0 },
   overcast: { sun: '#E6EEF8', sunI: 1.4, sunDir: [10, 60, 20], hemiSky: '#C9D6E6', hemiGround: '#8C929C', hemiI: 1.5, sky: ['#7F93AE', '#A9B7CA', '#C6CFDB'], fog: '#AEB6C4', fogNear: 50, fogFar: 300, exposure: 1.0 },
   sunset:   { sun: '#FFB07A', sunI: 2.5, sunDir: [-45, 14, -30], hemiSky: '#9A86D8', hemiGround: '#7A5160', hemiI: 1.05, sky: ['#3B3D8F', '#B57BB8', '#FF9F63'], fog: '#C99AB2', fogNear: 60, fogFar: 380, exposure: 1.05 },
   night:    { sun: '#A9BEFF', sunI: 0.7, sunDir: [20, 45, 10], hemiSky: '#3A4C86', hemiGround: '#151A2A', hemiI: 0.6, sky: ['#040A1F', '#10204A', '#24366A'], fog: '#18213D', fogNear: 40, fogFar: 320, exposure: 1.1, stars: true, practicals: true },
-  interior: { sun: '#FFF6EA', sunI: 2.2, sunDir: [-30, 40, 25], hemiSky: '#FFFFFF', hemiGround: '#BBA894', hemiI: 1.15, sky: ['#7FB0E6', '#A9CBF0', '#DCE8F6'], fog: null, exposure: 1.0 },
+  interior: { sun: '#FFE9CF', sunI: 1.7, sunDir: [-30, 40, 25], hemiSky: '#FFF4E6', hemiGround: '#B59878', hemiI: 1.0, sky: ['#7FB0E6', '#A9CBF0', '#DCE8F6'], fog: null, exposure: 1.02, gobo: '#FFD9A6', goboI: 4.2 },
   interior_night: { sun: '#8FA6FF', sunI: 0.5, sunDir: [-30, 40, 25], hemiSky: '#5A6CA8', hemiGround: '#1C2136', hemiI: 0.55, sky: ['#040A1F', '#10204A', '#24366A'], fog: null, exposure: 1.15, practicals: true, stars: true },
 };
 
@@ -28,11 +28,22 @@ export class World {
     this.skyDome.renderOrder = -10; scene.add(this.skyDome);
     this.stars = new THREE.Mesh(new THREE.SphereGeometry(1350, 32, 16), new THREE.MeshBasicMaterial({ map: TX.starTex(), side: THREE.BackSide, fog: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     scene.add(this.stars);
+    // sun-through-window light for interiors: a spot projecting a soft window-pane pattern (casts character shadows on the wall)
+    this.gobo = new THREE.SpotLight('#FFD9A6', 0, 0, 0.5, 0.45, 0); this.gobo.castShadow = true;
+    this.gobo.shadow.mapSize.set(1024, 1024); this.gobo.shadow.bias = -0.0006; this.gobo.shadow.normalBias = 0.04;
+    this.gobo.map = TX.canvasTex('gobo:v2', 256, 256, (g, W, H) => { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.filter = 'blur(5px)'; g.fillStyle = '#FFF';
+      const m = 14, cw = (W - 2 * 40 - m) / 2, ch = (H - 2 * 30 - 2 * m) / 3; for (let c = 0; c < 2; c++) for (let r = 0; r < 3; r++) g.fillRect(40 + c * (cw + m), 30 + r * (ch + m), cw, ch); });
+    scene.add(this.gobo); scene.add(this.gobo.target);
     this.setCache = new Map(); this.current = null; this.featureCache = new Map();
     this.weather = null;
   }
-  applyLighting(name, focus = new THREE.Vector3()) {
+  applyLighting(name, focus = new THREE.Vector3(), set = null) {
     const L = LIGHTING[name] || LIGHTING.day; this.L = L;
+    const gob = !!(L.gobo && set && set.interior && set.gobo !== false);
+    this.gobo.visible = gob; this.gobo.intensity = gob ? L.goboI : 0;
+    if (gob) { const gp = set.gobo || {}; const sx = gp.side ?? -1;
+      this.gobo.color.set(L.gobo); this.gobo.position.set(focus.x + sx * 7.5, 9.6, focus.z + 4.5);
+      this.gobo.target.position.set(focus.x - sx * 2.2, 2.6, Math.max(focus.z - 6.5, (set.backZ ?? -99) + 0.4)); this.gobo.target.updateMatrixWorld(); }
     this.hemi.color.set(L.hemiSky); this.hemi.groundColor.set(L.hemiGround); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sun); this.sun.intensity = L.sunI;
     const d = new THREE.Vector3(...L.sunDir).normalize();
@@ -52,7 +63,7 @@ export class World {
     const ck = key + JSON.stringify(spec);
     if (!this.setCache.has(ck)) {
       const builder = SETS[spec.type] || SETS.studio;
-      const s = builder(spec, ctx); s.group.name = 'set:' + key; s.type = spec.type;
+      const s = builder(spec, ctx); s.group.name = 'set:' + key; s.type = spec.type; if (s.backZ == null) s.backZ = s.group.userData.backZ; if (s.ceilY == null) s.ceilY = s.group.userData.ceilY;
       s.group.traverse(o => { if (o.isMesh && o.castShadow === undefined) o.castShadow = true; });
       this.setCache.set(ck, s);
     }
@@ -197,10 +208,13 @@ function extras(G, n, seed, area, ctx, actions = ['walk', 'idle', 'talk', 'look_
   return list;
 }
 
-function room(G, { w = 22, d = 16, h = 11, wall = '#E9EEF5', floor = 'wood', floorColor, windows = [], back = true } = {}) {
+function room(G, { w = 22, d = 16, h = 11, wall = '#E9EEF5', floor = 'wood', floorColor, windows = [], back = true, decor = true, trim, curtain, frames, stripes = true } = {}) {
   const floorTex = floor === 'wood' ? TX.woodFloorTex(floorColor || '#9A5236') : floor === 'tile' ? TX.tileTex(floorColor || '#DCDDE2') : floor === 'marble' ? TX.tileTex(floorColor || '#F2F2F4', '#D9DADF', 4) : TX.grassTex(floorColor || '#7A7FA8');
   G.add(at(ground(w, d + 20, floorTex, floor === 'wood' ? [w / 8, (d + 20) / 8] : [w / 6, (d + 20) / 6], '#FFFFFF', { rough: floor === 'marble' ? 0.3 : 0.75 }), 0, 0, 0, -Math.PI / 2));
-  const wt = TX.wallTex(wall);
+  const wt = stripes ? TX.canvasTex(`wallpaper:${wall}`, 512, 512, (g, W, H) => { g.fillStyle = wall; g.fillRect(0, 0, W, H);
+    g.fillStyle = TX.shade(wall, 0.05); for (let i = 0; i < 64; i += 2) g.fillRect(i * W / 64, 0, W / 64, H);
+    g.fillStyle = 'rgba(0,0,0,0.05)'; for (let i = 1; i < 64; i += 2) g.fillRect(i * W / 64, 0, 1.5, H);
+    const grd = g.createLinearGradient(0, H, 0, 0); grd.addColorStop(0, 'rgba(0,0,0,0.12)'); grd.addColorStop(0.2, 'rgba(0,0,0,0)'); grd.addColorStop(0.85, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(0,0,0,0.1)'); g.fillStyle = grd; g.fillRect(0, 0, W, H); }) : TX.wallTex(wall);
   const wm = new THREE.MeshStandardMaterial({ map: wt, roughness: 0.95 });
   if (back) { const b = mesh(boxGeo(w + 2, h, 0.6), wm); b.position.set(0, h / 2, -d / 2); G.add(b); }
   for (const s of [-1, 1]) { const sw = mesh(boxGeo(0.6, h, d + 14), wm); sw.position.set(s * w / 2, h / 2, 7 - 0); G.add(sw); }
@@ -209,7 +223,33 @@ function room(G, { w = 22, d = 16, h = 11, wall = '#E9EEF5', floor = 'wood', flo
   for (const s of [-1, 1]) { const b = box(0.2, 0.5, d + 14, base); b.position.set(s * (w / 2 - 0.35), 0.25, 7); G.add(b); }
   if (back) { const b = box(w, 0.5, 0.2, base); b.position.set(0, 0.25, -d / 2 + 0.35); G.add(b); }
   const panel = box(4, 0.08, 2.2, mat('#FFFFFF', { emissive: '#FFFFFF', ei: 1.6 })); panel.position.set(0, h - 0.25, 0); panel.castShadow = false; G.add(panel);
+  G.userData.backZ = -d / 2; G.userData.ceilY = h;
   for (const wd of windows) addWindow(G, wd, w, d, h);
+  if (decor) roomDecor(G, { w, d, h, wall, windows, back, trim, curtain, frames });
+}
+// v2 set dressing shared by every interior: wainscot + chair rail, crown moulding, curtains, framed pictures
+function roomDecor(G, { w, d, h, wall, windows, back, trim = '#F7F3EA', curtain, frames = true }) {
+  const tm = mat(trim, { rough: 0.6 }), wh = 2.7, R = TX.rng(Math.round(w * 7 + d));
+  const lower = mat(TX.shade(wall, -0.1), { rough: 0.8 });
+  if (back) { const p = box(w, wh, 0.12, lower); p.position.set(0, wh / 2, -d / 2 + 0.36); G.add(p); const r = box(w, 0.18, 0.26, tm); r.position.set(0, wh, -d / 2 + 0.4); G.add(r);
+    const c = box(w, 0.35, 0.4, tm); c.position.set(0, h - 0.4, -d / 2 + 0.45); c.castShadow = false; G.add(c); }
+  for (const sx of [-1, 1]) { const p = box(0.12, wh, d + 14, lower); p.position.set(sx * (w / 2 - 0.36), wh / 2, 7); G.add(p); const r = box(0.26, 0.18, d + 14, tm); r.position.set(sx * (w / 2 - 0.4), wh, 7); G.add(r);
+    const c = box(0.4, 0.35, d + 14, tm); c.position.set(sx * (w / 2 - 0.45), h - 0.4, 7); c.castShadow = false; G.add(c); }
+  const cc = curtain || TX.shade(wall, -0.32);
+  for (const wd of windows) { const width = wd.width || 6, height = wd.height || 5, y = wd.y || 4.5;
+    for (const k of [-1, 1]) { const cu = rbox(1.1, height + 1.6, 0.35, mat(cc, { rough: 1 }), { r: 0.15 });
+      if (wd.wall === 'back') cu.position.set((wd.x || 0) + k * (width / 2 + 0.5), y + 0.2, -d / 2 + 0.6);
+      else { const s = wd.wall === 'left' ? -1 : 1; cu.position.set(s * (w / 2 - 0.6), y + 0.2, (wd.z || 0) + k * (width / 2 + 0.5)); cu.rotation.y = Math.PI / 2; }
+      G.add(cu); }
+    const rod = box(wd.wall === 'back' ? width + 3 : 0.12, 0.14, wd.wall === 'back' ? 0.12 : width + 3, mat('#3A2A20', { rough: 0.5 }));
+    if (wd.wall === 'back') rod.position.set(wd.x || 0, y + height / 2 + 1.0, -d / 2 + 0.7); else rod.position.set((wd.wall === 'left' ? -1 : 1) * (w / 2 - 0.7), y + height / 2 + 1.0, wd.z || 0);
+    G.add(rod); }
+  if (back && frames) { const pal = ['#E8A87C', '#85C1E9', '#F7DC6F', '#A9DFBF', '#D7BDE2', '#F1948A'];
+    for (const fx of [-w * 0.3, w * 0.3, -w * 0.12]) { if (windows.some(wd => wd.wall === 'back' && Math.abs((wd.x || 0) - fx) < (wd.width || 6) / 2 + 2.2)) continue;
+      const fw = 2.2 + R() * 1.2, fh = 1.6 + R() * 1.4; const fr = box(fw + 0.3, fh + 0.3, 0.15, mat('#4A3426', { rough: 0.5 })); fr.position.set(fx, 6.2 + R() * 0.8, -d / 2 + 0.38); G.add(fr);
+      const art = TX.canvasTex(`art:${fx}:${w}`, 128, 128, (g, Wc, Hc) => { const a = pal[Math.floor(R() * 6)], b = pal[Math.floor(R() * 6)]; const grd = g.createLinearGradient(0, 0, 0, Hc); grd.addColorStop(0, a); grd.addColorStop(1, b); g.fillStyle = grd; g.fillRect(0, 0, Wc, Hc);
+        g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.arc(Wc * (0.3 + R() * 0.4), Hc * 0.35, 14 + R() * 10, 0, 7); g.fill(); g.fillStyle = 'rgba(40,70,60,0.45)'; g.beginPath(); g.moveTo(0, Hc); g.lineTo(Wc * 0.4, Hc * 0.55); g.lineTo(Wc, Hc); g.fill(); });
+      const pic = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), new THREE.MeshStandardMaterial({ map: art, roughness: 0.7 })); pic.position.set(fx, fr.position.y, -d / 2 + 0.47); G.add(pic); } }
 }
 function addWindow(G, { wall = 'left', x = 0, z = 0, width = 6, height = 5, y = 4.5, night = false }, w, d) {
   const tex = TX.canvasTex(`win:${width}:${height}:${night}`, 256, 256, (g, W, H) => {
@@ -284,6 +324,41 @@ export const SETS = {
     const apron = ground(30, 10, TX.tileTex('#D5D8DE', '#B8BCC6', 6), [4, 2]); apron.position.set(0, 0.31, -9); G.add(apron);
     return s;
   },
+  house_front: (o = {}) => { // suburban front porch: clapboard house, front door, shuttered windows, lawn, hedges, trees
+    const G = new THREE.Group(); const c = o.color || '#A8C8E8', R = TX.rng(o.seed || 13);
+    G.add(ground(260, 260, TX.grassTex('#5DAE45'), [26, 26]));
+    const walk = ground(4, 16, TX.tileTex('#D8D2C6', '#BDB5A6', 6), [1, 4]); walk.position.set(0, 0.03, 4); G.add(walk);
+    const side = ground(200, 4, TX.tileTex('#CDD1DA', '#AEB3BE', 4), [40, 1]); side.position.set(0, 0.04, 13); G.add(side);
+    const clap = TX.canvasTex(`clap:${c}`, 256, 256, (g, W, H) => { g.fillStyle = c; g.fillRect(0, 0, W, H); for (let i = 0; i < 16; i++) { g.fillStyle = 'rgba(0,0,0,0.13)'; g.fillRect(0, i * H / 16 + H / 16 - 3, W, 3); g.fillStyle = 'rgba(255,255,255,0.12)'; g.fillRect(0, i * H / 16, W, 2); } });
+    clap.wrapS = clap.wrapT = THREE.RepeatWrapping; clap.repeat.set(3, 3);
+    const wallM = new THREE.MeshStandardMaterial({ map: clap, roughness: 0.85 }), trim = mat('#FAF8F2', { rough: 0.6 });
+    const body = mesh(boxGeo(28, 13, 12), wallM); body.position.set(0, 6.5, -12); G.add(body);
+    const roof = mesh(prismGeo(30, 6, 13.5), mat(o.roof || '#4A4F5E', { rough: 0.8 })); roof.position.set(0, 13 + 3, -12); G.add(roof);
+    const porch = box(12, 0.6, 5, mat('#B9A58C', { rough: 0.8 })); porch.position.set(0, 0.3, -3.5); G.add(porch);
+    for (const s of [0.6, 1.2]) { const st = box(4, 0.3, 0.8, mat('#CFC3B2')); st.position.set(0, 0.15 * s, -0.6 + (s - 0.6) * 1.3); G.add(st); }
+    const proof = box(13, 0.5, 5.6, trim); proof.position.set(0, 6.8, -3.4); G.add(proof);
+    for (const x of [-5.6, 5.6]) { const col = cyl(0.25, 0.25, 6.3, trim, { seg: 12 }); col.position.set(x, 3.6, -1.4); G.add(col); }
+    const df = box(3.6, 6.2, 0.3, trim); df.position.set(0, 3.4, -5.95); G.add(df);
+    const door = rbox(2.8, 5.5, 0.3, mat(o.door || '#B23A34', { rough: 0.45 }), { r: 0.06 }); door.position.set(0, 3.35, -5.8); G.add(door);
+    for (const [y, h] of [[4.5, 1.6], [2.2, 1.6]]) { const pnl = box(1.9, h, 0.08, mat(TX.shade(o.door || '#B23A34', -0.12))); pnl.position.set(0, y, -5.62); G.add(pnl); }
+    const knob = sph(0.14, mat('#E3B33A', { metal: 0.9, rough: 0.25 })); knob.position.set(0.95, 3.2, -5.55); G.add(knob);
+    const lampW = sph(0.32, mat('#FFF1C8', { emissive: '#FFD98A', ei: 1.4 })); lampW.position.set(2.4, 5.0, -5.7); G.add(lampW);
+    const winTex = TX.canvasTex('hwin', 128, 160, (g, W, H) => { const gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#CFE6F7'); gr.addColorStop(0.5, '#86B4DA'); gr.addColorStop(1, '#5D86B0'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.moveTo(0, H * 0.6); g.lineTo(W * 0.6, 0); g.lineTo(W * 0.8, 0); g.lineTo(0, H * 0.8); g.fill(); g.strokeStyle = '#FAF8F2'; g.lineWidth = 8; g.strokeRect(0, 0, W, H); g.beginPath(); g.moveTo(W / 2, 0); g.lineTo(W / 2, H); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke(); });
+    for (const [x, y] of [[-8.5, 3.8], [8.5, 3.8], [-8.5, 9.6], [8.5, 9.6], [0, 9.6]]) {
+      const w = new THREE.Mesh(new THREE.PlaneGeometry(3, 3.6), new THREE.MeshStandardMaterial({ map: winTex, roughness: 0.15, metalness: 0.2 })); w.position.set(x, y, -5.93); G.add(w);
+      const fr = box(3.5, 4.1, 0.15, trim); fr.position.set(x, y, -6.02); G.add(fr); const sill = box(3.9, 0.25, 0.5, trim); sill.position.set(x, y - 2.1, -5.8); G.add(sill);
+      for (const s of [-1, 1]) { const sh = box(1.1, 3.9, 0.15, mat(o.shutter || '#2F4A6E')); sh.position.set(x + s * 2.35, y, -5.85); G.add(sh); } }
+    const hedge = mat('#2F7D32', { rough: 1 });
+    for (const s of [-1, 1]) { const h = rbox(7, 1.7, 1.8, hedge, { r: 0.6 }); h.position.set(s * 9.5, 0.85, -4.6); G.add(h);
+      for (let i = 0; i < 3; i++) { const f = sph(0.28, mat(['#F28DB2', '#FFFFFF', '#F7D35B'][i])); f.position.set(s * (7.5 + i * 2), 1.75, -3.8); G.add(f); } }
+    const mb = new THREE.Group(); const post = box(0.25, 3, 0.25, mat('#6B4A33')); post.position.y = 1.5; mb.add(post); const boxm = rbox(0.9, 0.9, 1.6, mat('#3E5C9A'), { r: 0.3 }); boxm.position.y = 3.2; mb.add(boxm); mb.position.set(4.5, 0, 10.5); G.add(mb);
+    for (const [x, z, sc] of [[-17, -2, 1.5], [17, -4, 1.4], [-24, 6, 1.2], [23, 7, 1.3]]) { const tr = blobTree(sc, '#3F9B3A', '#7A5232', Math.round(x * z)); tr.position.set(x, 0, z); G.add(tr); }
+    for (const s of [-1, 1]) { const nc = ['#F5E08A', '#F1A7C3'][s > 0 ? 1 : 0]; const nb = texBox(18, 11, 12, TX.facadeTex(nc, { cols: 3, rows: 2, shop: false, seed: s + 5 }), nc, 4); nb.position.set(s * 34, 5.5, -10); G.add(nb);
+      const nr = mesh(prismGeo(20, 5, 13), mat('#8A4A3A')); nr.position.set(s * 34, 13.5, -10); G.add(nr); }
+    for (let i = 0; i < 6; i++) { const cl = cloud(5 + (i % 3)); cl.position.set((i - 2.5) * 55, 60 + (i % 2) * 14, -170 - (i % 3) * 40); G.add(cl); }
+    return { group: G, lighting: o.lighting || 'day', views: { establishing: { pos: [7, 4.5, 22], target: [0, 5, -6], fov: 46 } }, ground: 0 };
+  },
   rooftop: (o = {}) => {
     const G = new THREE.Group(); const w = 26;
     const deck = ground(w, w, TX.woodFloorTex(o.deck || '#9A5236', 10), [3, 3]); deck.position.y = 0; G.add(deck);
@@ -298,7 +373,7 @@ export const SETS = {
   bedroom: (o = {}) => {
     const G = new THREE.Group(); const night = (o.lighting || '').includes('night');
     room(G, { wall: o.wall || '#E6EEF8', floor: 'wood', windows: [{ wall: 'left', z: -2, width: 7, height: 5.5, y: 5, night }, { wall: 'back', x: 6, width: 5, height: 4.5, y: 5.5, night }] });
-    const bed = PROPS.bed({ blanket: o.blanket || '#1FA7A0' }); bed.position.set(-2, 0, -3.4); G.add(bed);
+    const bed = PROPS.bed({ blanket: o.blanket || '#1FA7A0' }); bed.position.set(-2, 0, -3.4); bed.name = 'set_bed'; G.add(bed);
     const ns = rbox(1.8, 1.8, 1.8, mat('#F2F2F2')); ns.position.set(1.6, 0.9, -6.2); G.add(ns);
     const lamp = PROPS.lamp({ on: night }); lamp.position.set(1.6, 1.8, -6.2); lamp.scale.setScalar(0.5); G.add(lamp);
     if (night) { const L = new THREE.PointLight('#FFD9A0', 25, 16, 2); L.position.set(1.6, 4, -5.5); G.add(L); }

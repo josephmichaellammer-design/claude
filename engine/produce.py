@@ -73,6 +73,8 @@ def main():
     ap.add_argument("--preview", help="comma-separated frame numbers: render stills after the timeline and stop")
     ap.add_argument("--sfx", action="store_true", help="enable optional SFX (the house style uses none)")
     ap.add_argument("--no-music", action="store_true")
+    ap.add_argument("--music", help="use this music file (one you have rights to) as the bed instead of the original score")
+    ap.add_argument("--music-offset", type=float, default=0.0, help="start the --music file this many seconds in")
     a = ap.parse_args()
 
     if not (a.topic or a.storyboard or a.name):
@@ -167,12 +169,16 @@ def main():
     # 6 music -------------------------------------------------------------------------------
     import numpy as np
     import soundfile as sf
-    if todo("music"):
-        from pipeline.music import compose, SR
-        mood = directed.get("music_mood") or style()["audio"]["music"]["default_mood"]
-        mus = compose(tl["duration"], mood, seed=directed.get("title", name))
+    if a.music or todo("music"):
+        from pipeline.music import compose, load_track, SR
+        if a.music:
+            mus = load_track(a.music, tl["duration"], a.music_offset)
+            log(f"music: {Path(a.music).name} (from {a.music_offset:.1f} s), looped/faded to {tl['duration']:.1f} s")
+        else:
+            mood = directed.get("music_mood") or style()["audio"]["music"]["default_mood"]
+            mus = compose(tl["duration"], mood, seed=directed.get("title", name))
+            log(f"music: original '{mood}' cue, {tl['duration']:.1f} s")
         sf.write(P / "music.wav", mus, SR, subtype="PCM_24")
-        log(f"music: original '{mood}' cue, {tl['duration']:.1f} s")
     # 7 render ------------------------------------------------------------------------------
     if todo("render"):
         from pipeline.render import render

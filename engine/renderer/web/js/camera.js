@@ -39,8 +39,11 @@ export function planCamera(cam, ctx) {
     if (size === 'INSERT' && ctx.subjectSize) fov = st.fov_deg.INSERT;
     const hf = (size === 'INSERT' && ctx.subjectSize) ? ctx.subjectSize * 1.3 * (cam.dist_mult || 1) : (st.frame_height_units[size] || 6.6) * (cam.dist_mult || 1);
     const D = (hf / 2) / Math.tan(fov * Math.PI / 360);
-    const az = ((SIDE_AZ[cam.side] ?? 0) + facing + (cam.az_offset || 0)) * Math.PI / 180;
-    const el = (cam.elevation ?? ANGLE_EL[cam.angle || 'eye'] ?? 3) * Math.PI / 180;
+    // v2: un-specified shots get the references' variety: a slight low angle and a 3/4 azimuth that changes cut to cut
+    const seed = ctx.seed || 0, cyc = st.default_az_cycle || [0];
+    const azVar = (cam.side == null && cam.az_offset == null && ['ECU', 'CU', 'MCU', 'MS'].includes(size)) ? cyc[seed % cyc.length] : 0;
+    const az = ((SIDE_AZ[cam.side] ?? 0) + facing + (cam.az_offset || 0) + azVar) * Math.PI / 180;
+    const el = (cam.elevation ?? (ctx.lying && cam.angle === 'high' && st.sleep_elevation ? st.sleep_elevation : null) ?? (cam.angle ? ANGLE_EL[cam.angle] : (st.default_elevation?.[size] ?? 3)) ?? 3) * Math.PI / 180;
     const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
     // composition: actor subjects are anchored by the head (keeps the face clear of the caption at 74%)
     let look;
@@ -52,6 +55,8 @@ export function planCamera(cam, ctx) {
       look = focus.clone(); look.y -= (0.5 - sy) * hf;
     }
     pos = look.clone().addScaledVector(dir, D);
+    if (ctx.ceilY && pos.y > ctx.ceilY - 0.7 && dir.y > 0.05) { // stay under the ceiling: come closer and widen the lens to keep the framing
+      const D2 = Math.max(1.5, (ctx.ceilY - 0.7 - look.y) / dir.y); fov = Math.min(100, 2 * Math.atan((hf / 2) / D2) * 180 / Math.PI); pos = look.clone().addScaledVector(dir, D2); }
     if (pos.y < 0.35) pos.y = 0.35;
     target = look;
     if (cam.look_up) { target.y += hf * 0.12; }
@@ -75,6 +80,7 @@ export function planCamera(cam, ctx) {
       case 'drift': { P.addScaledVector(right, dist0 * 0.02 * tt); P.addScaledVector(offsetVec.clone().normalize(), -dist0 * 0.01 * tt); break; }
       default: break; // static
     }
+    if (ctx.ceilY && P.y > ctx.ceilY - 0.5) P.y = ctx.ceilY - 0.5;
     return { pos: P, target: Tg, fov, focusDist: P.distanceTo(ctx.anchor || ctx.focus || Tg) };
   };
 }

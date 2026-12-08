@@ -68,10 +68,11 @@ export function palmTree(scale = 1) {
   }
   return G;
 }
-export function cloud(scale = 1) {
-  const G = new THREE.Group(); const m = mat('#FFFFFF', { rough: 1, emissive: '#FFFFFF', ei: 0.35 });
-  for (const [x, y, z, r] of [[0, 0, 0, 1.3], [1.4, -0.2, 0.2, 1.0], [-1.4, -0.25, 0, 1.0], [0.6, 0.5, -0.3, 0.9], [-0.7, 0.4, 0.3, 0.85]]) {
-    const s = mesh(sphGeo(r * scale, 16, 12), m, { cast: false, receive: false }); s.position.set(x * scale, y * scale, z * scale); G.add(s);
-  }
+export function cloud(scale = 1) { // v2: big cumulus clusters (the references' puffy, sun-shaded, warm-white clouds)
+  const G = new THREE.Group(); const m = mat('#FFF9F2', { rough: 1, emissive: '#FFE6CF', ei: 0.16 });
+  const P = [[0, 0.2, 0, 1.5], [1.5, -0.1, 0.2, 1.15], [-1.55, -0.15, 0.1, 1.1], [2.8, -0.35, 0, 0.85], [-2.8, -0.4, 0.1, 0.8], [0.7, 1.15, -0.2, 1.05], [-0.8, 1.0, 0.25, 0.95], [0.1, 1.9, 0, 0.8],
+    [1.9, 0.75, -0.3, 0.8], [-1.9, 0.6, -0.2, 0.75], [0.4, -0.3, 0.9, 1.0], [-0.6, -0.35, -0.9, 1.0]];
+  for (const [x, y, z, r] of P) { const s = mesh(sphGeo(r * scale, 20, 14), m, { cast: false, receive: false }); s.position.set(x * scale, y * scale, z * scale); s.scale.y = 0.92; G.add(s); }
+  const base = mesh(sphGeo(2.9 * scale, 24, 10), m, { cast: false, receive: false }); base.scale.set(1.25, 0.28, 0.6); base.position.y = -0.55 * scale; G.add(base);
   return G;
 }

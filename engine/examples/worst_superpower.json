@@ -2,7 +2,7 @@
  "title": "Everyone gets a superpower at 13, and mine was the worst one",
  "logline": "In a world where everyone gets a superpower at thirteen, a kid gets the power to put anyone to sleep, including himself, until a gold-touch billionaire who can't sleep needs exactly that.",
  "world_sky_feature": "none",
- "music_mood": "mysterious",
+ "music_mood": "storytime",
  "cast": [
   {
    "id": "hero",
@@ -232,6 +232,22 @@
    ]
   },
   {
+   "say": "He's the richest man in town, and the grumpiest.",
+   "set": "mansion_hall",
+   "actors": [
+    {
+     "id": "rich_old_man",
+     "action": "shake_head",
+     "expression": "angry"
+    }
+   ],
+   "camera": {
+    "size": "MCU",
+    "subject": "rich_old_man",
+    "angle": "low"
+   }
+  },
+  {
    "say": "So when I turned thirteen, I had big plans.",
    "set": "bedroom",
    "actors": [
@@ -306,6 +322,35 @@
    "fx": [
     "money_rain"
    ]
+  },
+  {
+   "say": "My whole family came to watch.",
+   "set": "kitchen",
+   "actors": [
+    {
+     "id": "mom",
+     "action": "cheer",
+     "expression": "happy",
+     "position": "left"
+    },
+    {
+     "id": "dad",
+     "action": "cheer",
+     "expression": "excited",
+     "position": "right"
+    }
+   ],
+   "props": [
+    {
+     "name": "table",
+     "id": "t"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "mom",
+    "side": "three_quarter_left"
+   }
   },
   {
    "say": "I blew out my candles,",
@@ -467,6 +512,60 @@
    ]
   },
   {
+   "say": "My dad tested it during dinner.",
+   "set": "kitchen",
+   "actors": [
+    {
+     "id": "dad",
+     "action": "point",
+     "expression": "laughing",
+     "position": "right",
+     "facing": "partner"
+    },
+    {
+     "id": "hero",
+     "action": "idle",
+     "expression": "worried",
+     "position": "left"
+    }
+   ],
+   "props": [
+    {
+     "name": "table",
+     "id": "t"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "dad"
+   }
+  },
+  {
+   "say": "I woke up three hours later at the table.",
+   "set": "kitchen",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "sit",
+     "expression": "sleepy"
+    }
+   ],
+   "props": [
+    {
+     "name": "cake",
+     "id": "cake",
+     "near": "hero"
+    }
+   ],
+   "camera": {
+    "size": "CU",
+    "subject": "hero"
+   },
+   "fx": [
+    "zzz"
+   ]
+  },
+  {
    "say": "And hero tryouts were in three days.",
    "set": "building_front",
    "sign_text": "HERO TRYOUTS",
@@ -500,6 +599,62 @@
    "camera": {
     "size": "INSERT",
     "subject": "scr"
+   }
+  },
+  {
+   "say": "Every kid in town signed up.",
+   "set": "street",
+   "actors": [
+    {
+     "id": "best_friend",
+     "action": "run",
+     "expression": "determined",
+     "position": "left"
+    },
+    {
+     "id": "girl",
+     "action": "jump",
+     "expression": "excited",
+     "position": "right"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "girl",
+    "angle": "low"
+   }
+  },
+  {
+   "say": "My best friend was training.",
+   "set": "street",
+   "actors": [
+    {
+     "id": "best_friend",
+     "action": "run",
+     "expression": "determined"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "best_friend",
+    "move": "truck_left"
+   }
+  },
+  {
+   "say": "The girl next door was training.",
+   "set": "rooftop",
+   "actors": [
+    {
+     "id": "girl",
+     "action": "jump",
+     "expression": "determined"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "girl",
+    "angle": "low",
+    "move": "pull_out"
    }
   },
   {
@@ -668,6 +823,39 @@
    ]
   },
   {
+   "say": "My mom almost called an ambulance.",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "mom",
+     "action": "panic",
+     "expression": "scared",
+     "position": "left"
+    },
+    {
+     "id": "hero",
+     "action": "sleep",
+     "expression": "sleepy",
+     "outfit": "pajamas",
+     "on": "bed"
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "id": "bed"
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "hero",
+    "angle": "high"
+   },
+   "fx": [
+    "zzz"
+   ]
+  },
+  {
    "say": "Nothing worked.",
    "set": "bedroom",
    "actors": [
@@ -691,6 +879,30 @@
    }
   },
   {
+   "say": "I had the most useless superpower in history.",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "hero",
+     "action": "facepalm",
+     "expression": "disappointed",
+     "outfit": "pajamas",
+     "on": "bed"
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "id": "bed"
+    }
+   ],
+   "camera": {
+    "size": "MS",
+    "subject": "hero",
+    "move": "pull_out"
+   }
+  },
+  {
    "say": "Then, the night before tryouts,",
    "set": "town_aerial",
    "lighting": "night",
@@ -702,20 +914,13 @@
   },
   {
    "say": "someone knocked on my door.",
-   "set": "building_front",
+   "set": "house_front",
    "lighting": "day",
    "actors": [
     {
      "id": "rich_old_man",
      "action": "idle",
      "expression": "worried"
-    }
-   ],
-   "props": [
-    {
-     "name": "door",
-     "id": "door",
-     "placement": "behind"
     }
    ],
    "camera": {
@@ -725,7 +930,7 @@
   },
   {
    "say": "It was the gold man.",
-   "set": "building_front",
+   "set": "house_front",
    "lighting": "day",
    "actors": [
     {
@@ -742,7 +947,7 @@
   },
   {
    "say": "He said, kid, I haven't slept in forty years.",
-   "set": "building_front",
+   "set": "house_front",
    "lighting": "day",
    "actors": [
     {
@@ -801,6 +1006,21 @@
     "angle": "high"
    },
    "pause_after": "reveal"
+  },
+  {
+   "say": "He offered me anything if I could help him sleep.",
+   "set": "house_front",
+   "actors": [
+    {
+     "id": "rich_old_man",
+     "action": "present",
+     "expression": "worried"
+    }
+   ],
+   "camera": {
+    "size": "MCU",
+    "subject": "rich_old_man"
+   }
   },
   {
    "say": "I looked at my finger,",
@@ -898,6 +1118,35 @@
    "camera": {
     "size": "WS",
     "subject": "hero",
+    "angle": "high"
+   },
+   "fx": [
+    "zzz"
+   ]
+  },
+  {
+   "say": "For the first time in forty years, he snored.",
+   "set": "bedroom",
+   "actors": [
+    {
+     "id": "rich_old_man",
+     "action": "sleep",
+     "expression": "sleepy",
+     "on": "bed"
+    }
+   ],
+   "props": [
+    {
+     "name": "bed",
+     "id": "bed",
+     "opts": {
+      "color": "#D9A92B"
+     }
+    }
+   ],
+   "camera": {
+    "size": "WS",
+    "subject": "rich_old_man",
     "angle": "high"
    },
    "fx": [

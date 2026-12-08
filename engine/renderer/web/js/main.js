@@ -32,7 +32,7 @@ const rt = new THREE.WebGLRenderTarget(RW, RH, { type: THREE.HalfFloatType, samp
 const composer = new EffectComposer(renderer, rt); composer.setPixelRatio(1); composer.setSize(RW, RH);
 composer.addPass(new RenderPass(scene, camera));
 const bokeh = new BokehPass(scene, camera, { focus: 10, aperture: 0.0003, maxblur: 0.008 }); composer.addPass(bokeh);
-const bloom = new UnrealBloomPass(new THREE.Vector2(RW / 2, RH / 2), 0.16, 0.45, 0.9); composer.addPass(bloom);
+const PP = STYLE.post || {}; const bloom = new UnrealBloomPass(new THREE.Vector2(RW / 2, RH / 2), PP.bloom_strength ?? 0.16, PP.bloom_radius ?? 0.45, PP.bloom_threshold ?? 0.9); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 bloom.enabled = Q.bloom;
 
@@ -41,6 +41,14 @@ const octx = out.getContext('2d'); octx.imageSmoothingQuality = 'high';
 const captions = new Captions(STYLE.captions, FPS, W, H, TL.captions);
 const G0 = STYLE.grade || {}; const GRADE = `saturate(${G0.saturate ?? 1}) contrast(${G0.contrast ?? 1}) brightness(${G0.brightness ?? 1})`;
 
+// warm soft-light tint + vignette (the references' golden, dark-cornered look)
+const VIG = (() => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const r = g.createRadialGradient(W / 2, H * 0.46, Math.min(W, H) * 0.32, W / 2, H * 0.46, Math.hypot(W, H) * 0.56);
+  r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(1, `rgba(10,6,20,${G0.vignette ?? 0})`); g.fillStyle = r; g.fillRect(0, 0, W, H); return c; })();
+function finishGrade(g) {
+  if (G0.warm_alpha) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = G0.warm_alpha; g.fillStyle = G0.warm_tint || '#FFB066'; g.fillRect(0, 0, W, H); g.restore(); }
+  if (G0.vignette) g.drawImage(VIG, 0, 0);
+}
 const stage = new THREE.Group(); scene.add(stage);
 const avatarCache = new Map(), propCache = new Map();
 function getAvatar(id, outfit, k) {
@@ -132,7 +140,7 @@ function setupShot(shot) {
   else focus = new THREE.Vector3(0, 2.7, 0);
   const facing = subjActor ? subjActor.av.root.rotation.y * 180 / Math.PI : (subjProp ? subjProp.rotation.y * 180 / Math.PI : 0);
   let anchor = null; if (subjActor) { anchor = new THREE.Vector3(); subjActor.av.head.getWorldPosition(anchor); }
-  const camFn = planCamera(cam, { style: STYLE, duration: shot.end - shot.start, focus, anchor, subjectFacing: facing, subjectSize, views: S.views, interiorCeil: S.interior });
+  const camFn = planCamera(cam, { lying: !!(subjActor && ['sleep', 'lie_awake', 'lie'].includes(subjActor.spec.action)), seed: TL.shots.indexOf(shot), ceilY: S.interior ? S.ceilY : null, style: STYLE, duration: shot.end - shot.start, focus, anchor, subjectFacing: facing, subjectSize, views: S.views, interiorCeil: S.interior });
   for (const A of actors) if (A.spec.facing === 'camera') { const p0 = camFn(0).pos; A.av.root.rotation.y = Math.atan2(p0.x - A.start.x, p0.z - A.start.z); }
   // ---- fx
   const fx = [];
@@ -151,12 +159,15 @@ function setupShot(shot) {
   }
   // ---- post: DOF on close shots (the reference uses shallow focus on CU / inserts)
   const dofOn = Q.dof && (shot.dof ?? STYLE.camera.dof_sizes.includes(cam.size));
-  bokeh.enabled = !!dofOn;
-  bokeh.uniforms.aperture.value = { ECU: 0.00055, CU: 0.00042, INSERT: 0.0009, MCU: 0.00022 }[cam.size] ?? 0.00018;
-  bokeh.uniforms.maxblur.value = 0.0075;
-  world.applyLighting(lighting, focus);
+  const uiInsert = (shot.props || []).some(p => p.name === 'big_screen') && cam.size === 'INSERT';
+  bokeh.enabled = !!dofOn && !uiInsert; bloom.enabled = Q.bloom && !uiInsert;
+  bokeh.uniforms.aperture.value = (STYLE.camera.dof_aperture || {})[cam.size] ?? 0.0004;
+  bokeh.uniforms.maxblur.value = STYLE.camera.dof_maxblur ?? 0.0075;
+  const setBed = S.group.getObjectByName('set_bed'); if (setBed) setBed.visible = !(shot.props || []).some(p => p.name === 'bed');
+  world.applyLighting(lighting, focus, S);
+  if (subjActor && ['sleep', 'lie_awake', 'lie'].includes(subjActor.spec.action)) world.gobo.intensity *= 0.35;
   world.fitShadow(focus, S.shadowRadius || (cam.size === 'EWS' ? 90 : cam.size === 'WS' ? 32 : 18));
-  cur = { shot, S, actors, props, camFn, focus, weather, fx };
+  cur = { shot, S, actors, props, camFn, focus, weather, fx, ui: uiInsert };
 }
 
 function updateShot(t) {
@@ -172,7 +183,9 @@ function updateShot(t) {
   for (const g of fx) g.userData.update?.(tau);
   const c = camFn(p);
   camera.position.copy(c.pos); camera.lookAt(c.target); camera.fov = c.fov; camera.aspect = RW / RH; camera.updateProjectionMatrix();
-  if (cur.shot.camera?.roll) camera.rotateZ(cur.shot.camera.roll * Math.PI / 180);
+  const cm = cur.shot.camera || {}, si = TL.shots.indexOf(cur.shot);
+  const roll = cm.roll ?? ((cm.angle === 'low' || cm.angle === 'worm') ? (si % 2 ? 1 : -1) * (STYLE.camera.low_angle_roll_deg || 0) : 0);
+  if (roll) camera.rotateZ(roll * Math.PI / 180);
   if (weather) weather.update(tau, c.target);
   if (bokeh.enabled) bokeh.uniforms.focus.value = c.focusDist;
 }
@@ -184,6 +197,7 @@ window.renderFrame = (i) => {
   updateShot(t);
   composer.render();
   octx.filter = GRADE; octx.drawImage(renderer.domElement, 0, 0, W, H); octx.filter = 'none';
+  if (!cur.shot.no_grade && !cur.ui) finishGrade(octx);
   captions.draw(octx, t);
   return out.toDataURL('image/jpeg', TL.jpeg_quality || 0.94);
 };
