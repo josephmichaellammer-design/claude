@@ -848,7 +848,7 @@
    ],
    "camera": {
     "size": "WS",
-    "subject": "hero",
+    "subject": "mom",
     "angle": "high"
    },
    "fx": [
@@ -1139,9 +1139,7 @@
     {
      "name": "bed",
      "id": "bed",
-     "opts": {
-      "color": "#D9A92B"
-     }
+     "color": "#D9A92B"
     }
    ],
    "camera": {

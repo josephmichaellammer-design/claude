@@ -276,14 +276,14 @@
   "grade": {
     "_doc": "final 2D grade (CSS filter semantics) + warm soft-light tint + vignette, tuned against the A/B/C reference stills",
     "saturate": 1.14,
-    "contrast": 1.07,
-    "brightness": 1.02,
+    "contrast": 1.03,
+    "brightness": 1.03,
     "warm_tint": "#FFB066",
     "warm_alpha": 0.1,
-    "vignette": 0.3
+    "vignette": 0.18
   },
   "post": {
-    "bloom_strength": 0.3,
+    "bloom_strength": 0.24,
     "bloom_radius": 0.55,
     "bloom_threshold": 0.9
   }
